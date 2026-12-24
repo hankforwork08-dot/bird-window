@@ -1,5 +1,5 @@
 /** 鳥類圖鑑：全部鳥種的清單，以及每一種鳥的詳細頁 */
-import { el, btn, link, to, bar, icon } from '../ui/dom.js';
+import { el, btn, link, to, bar, icon, gotMark } from '../ui/dom.js';
 import { setThumb } from '../ui/thumbs.js';
 import { seen } from '../core/photo.js';
 import { entries, entry, sceneNames, TARGET } from './catalog.js';
@@ -13,7 +13,7 @@ export const guidePage = voice => (page, id) => id ? detail(page, id, voice) : l
 
 function list(page) {
   document.title = '鳥類圖鑑｜賞鳥窗戶'; const grid = el('div', 'grid'), none = el('p', 'none', '找不到符合的鳥，換個名字或分類試試。'), cards = entries.map(b => {
-    const i = el('img'); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.width = 130; i.height = 100; setThumb(i, b.id); const c = to('#/guide/' + b.id, 'card', i, el('b', '', b.zh), el('span', '', b.en)); if (got(b.id)) c.append(el('span', 'got', '拍過')); grid.append(c); return [b, c]; });
+    const i = el('img'); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; i.width = 130; i.height = 100; setThumb(i, b.id); const c = to('#/guide/' + b.id, 'card', i, el('b', '', b.zh), el('span', '', b.en)); if (got(b.id)) c.append(gotMark()); else c.classList.add('unseen'); grid.append(c); return [b, c]; });
   const draw = () => { const w = words.trim().toLowerCase(); let n = 0; for (const [b, c] of cards) { const on = (filter === 'all' || b.scenes.includes(filter)) && (!w || b.zh.includes(w) || b.en.toLowerCase().includes(w)); c.hidden = !on; n += on; } none.hidden = !!n; tabs.forEach(([k, t]) => t.setAttribute('aria-pressed', k === filter)); };
   const tabs = [['all', '全部'], ...sceneNames].map(([k, n]) => [k, btn('', `${n} ${k === 'all' ? entries.length : entries.filter(b => b.scenes.includes(k)).length}`, () => { filter = k; draw(); })]);
   const q = el('input'); q.type = 'search'; q.placeholder = '找鳥名'; q.setAttribute('aria-label', '用中文或英文名找鳥'); q.value = words; q.oninput = () => { words = q.value; draw(); };

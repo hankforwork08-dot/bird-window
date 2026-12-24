@@ -7,7 +7,7 @@ import { BIRDS } from './birds/registry.js';
 import { takePhoto, savePhoto, seen } from './core/photo.js';
 import { Voice } from './core/voice.js';
 import { Ambience } from './core/ambience.js';
-import { $, el, btn } from './ui/dom.js';
+import { $, el, btn, gotMark } from './ui/dom.js';
 import { setThumb } from './ui/thumbs.js';
 import { startRouter } from './ui/router.js';
 import { setupImmersive } from './ui/immersive.js';
@@ -56,7 +56,7 @@ let cards = {}; const closeAll = () => { $('panel').hidden = $('photo').hidden =
 function buildList() {
   cards = {}; $('list').replaceChildren();
   for (const b of BIRDS.filter(b => scene.rules.birds[b.id])) {
-    const c = el('button', 'bird'); c.type = 'button'; const i = el('img'); i.alt = ''; i.width = 130; i.height = 100; const t = el('span', 'nm', b.zh), s = el('span', 'sub', monthsOf(b.id) + periodsOf(b.id).join('・')), k = el('span', 'got', '拍過'); k.hidden = !seen.data[b.id]; i.loading = 'lazy'; c.append(i, t, s, k); $('list').append(c); cards[b.id] = { c, i, k, id: b.id };
+    const c = el('button', 'bird'); c.type = 'button'; const i = el('img'); i.alt = ''; i.width = 130; i.height = 100; const t = el('span', 'nm', b.zh), s = el('span', 'sub', monthsOf(b.id) + periodsOf(b.id).join('・')), k = gotMark(); k.hidden = !seen.data[b.id]; i.loading = 'lazy'; c.append(i, t, s, k); $('list').append(c); cards[b.id] = { c, i, k, id: b.id };
     c.onclick = () => { closeAll(); if (birds.hawk && b.id !== 'goshawk') return tip('老鷹還在附近，等牠離開再找。'); const P = periodsOf(b.id); if (!P.includes(engine.time.period)) { engine.time.hold(P[0]); showTime(); }
       voice.warm(b.id); const q = birds.summon(b.id); if (q) { engine.camera.track(q); tip(`${b.zh}：${b.story}`, 7000); } };
   } markActive(); count(); if (!$('panel').hidden) drawThumbs();

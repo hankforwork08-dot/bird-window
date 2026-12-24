@@ -9,5 +9,7 @@ export const to = (hash, cls, ...kids) => { const a = el('a', cls, ...kids); a.h
 const NS = 'http://www.w3.org/2000/svg';
 /** 線條圖示：給 path 的 d 即可 */
 export const icon = (box, d, fill = false) => { const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); s.setAttribute('viewBox', box); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); for (const [k, v] of fill ? [['fill', 'currentColor']] : [['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '2'], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round']]) p.setAttribute(k, v); s.append(p); return s; };
+/** 「拍過」的標記：紅色相機 */
+export const gotMark = () => { const s = el('span', 'got', icon('0 0 24 24', 'M9 4 7.4 6.2H4.5A2.5 2.5 0 0 0 2 8.7v8.8A2.5 2.5 0 0 0 4.5 20h15a2.5 2.5 0 0 0 2.5-2.5V8.7a2.5 2.5 0 0 0-2.5-2.5h-2.9L15 4zM12 8.3a4.7 4.7 0 1 1 0 9.4 4.7 4.7 0 0 1 0-9.4zM12 10.3a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4z', true)); s.setAttribute('role', 'img'); s.setAttribute('aria-label', '拍過'); return s; };
 /** 每一頁共用的頂欄 */
 export const bar = (title, back = '#/', backText = '回到窗邊', extra) => el('header', 'bar', to(back, 'back', backText), el('h1', '', title), extra);
