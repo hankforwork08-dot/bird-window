@@ -53,4 +53,6 @@ npm run single     # 需要時：打包成單一 HTML
 
 ## 授權
 
-素材的來源與授權逐項列在 [CREDITS.md](CREDITS.md)。部分叫聲是 CC BY-SA，剪輯後的音檔以相同授權提供。程式碼的授權尚未決定。
+程式碼與自製素材**保留所有權利**，未經同意不得複製、修改、散布或用於其他專案，詳見 [LICENSE](LICENSE)。
+
+鳥叫聲、環境音錄音、字型與 Three.js 不在此限，各自依原本的授權，逐項列在 [CREDITS.md](CREDITS.md)。部分叫聲是 CC BY-SA，剪輯後的音檔以相同授權提供。

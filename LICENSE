@@ -1,0 +1,30 @@
+著作權聲明：保留所有權利
+Copyright (c) 2026 hankforwork08-dot. All rights reserved.
+
+一、本儲存庫的原始碼、文字，以及自製的 3D 模型、場景、圖示、小圖與合成音效，
+著作權屬於 hankforwork08-dot。未經事先書面同意，不得複製、修改、散布、重新發佈、
+再授權、販售，或用於其他專案。
+
+二、程式碼公開是為了讓網站運作，不代表授權他人使用。
+一般訪客瀏覽網站、使用網站功能，不受影響。
+GitHub 服務條款給予其使用者的權利（例如在 GitHub 上檢視與 fork），以及法律允許的
+合理使用，不受本聲明限制。
+
+三、以下第三方素材不在本聲明範圍內，各自依原本的授權：
+  - 鳥叫聲，以及蟲鳴、流水、急流、蟋蟀等環境音錄音（含剪輯後的版本）：CREDITS.md 逐項所列的授權
+  - Three.js（含 OrbitControls）：MIT License
+  - 霞鶩文楷 TC 字型：SIL Open Font License 1.1（docs/fonts/OFL.txt）
+
+----------------------------------------------------------------------
+
+All rights reserved. The source code, text and original assets (3D models,
+scenes, icons, thumbnails and synthesized sounds) in this repository may not
+be copied, modified, distributed, republished, sublicensed, sold or used in
+other projects without prior written permission. Public availability of the
+code is not a grant of license. Ordinary use of the website, rights granted
+to GitHub users by the GitHub Terms of Service, and uses permitted by law are
+not affected.
+
+Third-party materials are excluded and remain under their own licenses: bird
+calls and recorded ambience, including edited versions (see CREDITS.md),
+Three.js (MIT) and LXGW WenKai TC (SIL OFL 1.1, see docs/fonts/OFL.txt).
