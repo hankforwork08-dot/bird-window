@@ -38,6 +38,6 @@ export class Engine {
       slow = raw < .5 && raw > .03 ? slow + 1 : Math.max(0, slow - 1); if (slow > 70 && this.ratio > .8) { this.ratio = Math.max(.8, this.ratio * .8); slow = 0; this.resize(); } };
     if (!this.paused) this.renderer.setAnimationLoop(this.loop);
   }
-  /** 看圖鑑或贊助頁時暫停窗外，省電也省效能 */
+  /** 看圖鑑或授權頁時暫停窗外，省電也省效能 */
   pause(on) { this.paused = on; this.renderer.setAnimationLoop(on ? null : this.loop || null); }
 }
