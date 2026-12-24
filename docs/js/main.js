@@ -14,7 +14,6 @@ import { setupImmersive } from './ui/immersive.js';
 import { fillScreen } from './ui/screen.js';
 import { setupPwa } from './ui/pwa.js';
 import { guidePage } from './guide/guide.js';
-import { supportPage } from './pages/support.js';
 import { creditsPage } from './pages/credits.js';
 
 
@@ -87,11 +86,11 @@ $('snd').onclick = () => { voice.set(!voice.on); if (voice.on) ambience.set(); $
 /* ---------- 換場景 ---------- */
 document.querySelectorAll('#place button').forEach(b => b.onclick = () => { if (SCENES[b.dataset.s] === scene) return; closeAll(); $('lt').textContent = SCENES[b.dataset.s].wait; $('load').classList.remove('done'); setTimeout(() => { try { enter(b.dataset.s); engine.step(.016); engine.render(); } finally { $('load').classList.add('done'); } }, 420); });
 
-/* ---------- 圖鑑、贊助等頁面：打開時窗外暫停，關掉後接著看 ---------- */
+/* ---------- 圖鑑、授權等頁面：打開時窗外暫停，關掉後接著看 ---------- */
 const paging = () => document.body.classList.contains('paging');
 enter('park'); showTime(); engine.start(); window.birdWindowReady = true; $('load').classList.add('done');
 setupImmersive({ tip, stage: engine.renderer.domElement, busy: () => paging() || !$('panel').hidden || !$('photo').hidden || !$('install').hidden }); setupPwa({ tip, closeAll });
-startRouter({ guide: guidePage(voice), support: supportPage, credits: creditsPage }, {
+startRouter({ guide: guidePage(voice), credits: creditsPage }, {
   onOpen() { closeAll(); voice.clear(); voice.hold(true); engine.pause(true); },
   onClose() { voice.hold(false); engine.pause(false); buildList(); engine.resize(); },
 });

@@ -20,14 +20,14 @@ cd docs && python3 -m http.server 8000
 
 | 位置 | 內容 |
 | --- | --- |
-| `docs/js/config.js` | Buy Me a Coffee 帳號、鳥會捐款連結 |
+| `docs/js/config.js` | 各種授權條款的官方說明連結 |
 | `docs/js/birds/registry.js` | 鳥種資料（名稱、體長、習性、比例尺） |
 | `docs/js/birds/intros.js` | 圖鑑介紹文字 |
 | `docs/js/birds/looks.js`、`looks2.js` | 每種鳥的 3D 外觀參數 |
 | `docs/js/audio/manifest.js` | 叫聲檔名、錄音者、出處、授權 |
 | `docs/js/scenes/` | 場景（`場景.js`）與出沒規則（`場景Rules.js`） |
 | `docs/js/core/` | 引擎、相機、天空、窗戶、鳥的動作 |
-| `docs/js/guide/`、`docs/js/pages/` | 圖鑑、贊助頁、授權頁 |
+| `docs/js/guide/`、`docs/js/pages/` | 圖鑑、授權頁 |
 | `tools/` | 開發工具，不會被網站載入 |
 
 ## 新增鳥種

@@ -1,6 +1,6 @@
 /**
  * 頁面切換：用網址的 # 後面決定顯示哪一頁，整個網站仍是同一個網頁。
- *   #/ 觀景窗   #/guide 圖鑑   #/guide/鳥的id 詳細頁   #/support 贊助   #/credits 素材授權
+ *   #/ 觀景窗   #/guide 圖鑑   #/guide/鳥的id 詳細頁   #/credits 素材授權
  * 要加新頁面：在 main.js 的 routes 多一列 名稱: (容器, 參數) => 離開時的清理函式。
  */
 import { $ } from './dom.js';
