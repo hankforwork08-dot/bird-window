@@ -2,9 +2,9 @@
 
 | 素材 | 來源 | 授權 | 可商用 |
 | --- | --- | --- | --- |
-| 八個場景、窗戶、100 種鳥的 3D 模型、比例尺參照物 | 本專案以程式產生，沒有外部模型或貼圖 | 自製 | 是 |
-| 鳥的小圖、app 圖示 | 由上述 3D 模型算圖 | 自製 | 是 |
-| 海浪、街道、風聲（amb-waves、amb-city、amb-wind） | 本專案合成 | 自製 | 是 |
+| 八個場景、窗戶、100 種鳥的 3D 模型、比例尺參照物 | 本專案以程式產生，沒有外部模型或貼圖 | 自製，保留所有權利（見 LICENSE） | 僅限著作權人 |
+| 鳥的小圖、app 圖示 | 由上述 3D 模型算圖 | 自製，保留所有權利（見 LICENSE） | 僅限著作權人 |
+| 海浪、街道、風聲（amb-waves、amb-city、amb-wind） | 本專案合成 | 自製，保留所有權利（見 LICENSE） | 僅限著作權人 |
 | Three.js 0.170.0（含 OrbitControls） | https://github.com/mrdoob/three.js | MIT | 是，保留授權聲明 |
 | 霞鶩文楷 TC（只保留本站用到的字） | https://github.com/lxgw/LxgwWenkaiTC | SIL OFL 1.1（docs/fonts/OFL.txt） | 是，不可單獨販售字型 |
 | 蟲鳴（amb-insects） | [Brendan O'Loughlin](https://www.inaturalist.org/observations/285536205) | CC BY 4.0 | 是，須標示錄音者 |
