@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { seeded, smooth } from '../core/util.js';
-import { canvasTex, barkMat, leafTex, leafMat, Wood, Foliage, wind, bladeMat, clump, instanced } from './flora.js';
+import { canvasTex, softTex, barkMat, leafTex, leafMat, Wood, Foliage, wind, bladeMat, clump, instanced } from './flora.js';
 import { grounds } from './terrain.js';
 import { treeKit, grassTex } from './treeKit.js';
 const V = THREE.Vector3, v3 = (x, y, z) => new V(x, y, z);
@@ -93,7 +93,7 @@ export function createCityScene({ low = false } = {}) {
     [[.55, 0xd8d4ca], [1.05, 0x2f5a8c], [3.2, 0xb8382c], [3.75, 0x35383c]].forEach(([x, c], i) => scooter(x + .2, -11.0, 1.35 + (i % 2) * .08, c));
     const s = new THREE.Shape([[-1.9, .22], [-1.85, .66], [-1.15, .76], [-.65, 1.2], [.65, 1.22], [1.2, .78], [1.85, .66], [1.92, .24]].map(p => new THREE.Vector2(...p))), cg = new THREE.ExtrudeGeometry(s, { depth: 1.25, bevelSize: .07, bevelThickness: .07, bevelSegments: 3 }), wn = new THREE.Shape([[-1.02, .78], [-.6, 1.14], [.6, 1.15], [1.05, .8]].map(p => new THREE.Vector2(...p))); const car = (x, z, c) => { const g = new THREE.Group(), b = new THREE.Mesh(cg, std(c, { roughness: .3, metalness: .2 })); b.castShadow = true; const w = new THREE.Mesh(new THREE.ShapeGeometry(wn), glass); w.position.z = 1.33; g.add(b, w); for (const e of [-1.15, 1.15]) cyl(.28, .18, e, .24, 1.24, g); g.position.set(x, G - .1, z); group.add(g); }; car(-6.2, -13.2, 0xe6e4dc); car(7.6, -17.1, 0xd9b22e); car(-1.8, -17.1, 0x5b6a74);
     const wd = std(0x8a5f3c), ir = std(0x2e3634, { metalness: .4, roughness: .5 }); for (let i = 0; i < 4; i++) box(1.5, .035, .09, 5.9, G + .44, -10 - .17 + i * .11, wd); for (const e of [-.6, .6]) box(.05, .44, .42, 5.9 + e, G + .22, -10, ir); }
-  const lamps = [], bulbM = new THREE.MeshBasicMaterial({ color: 0xffffff }), haloM = new THREE.SpriteMaterial({ map: canvasTex(128, 128, x => { const l = x.createRadialGradient(64, 64, 2, 64, 64, 64); l.addColorStop(0, 'rgba(255,214,150,.9)'); l.addColorStop(.25, 'rgba(255,190,110,.3)'); l.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = l; x.fillRect(0, 0, 128, 128); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const lamps = [], bulbM = new THREE.MeshBasicMaterial({ color: 0xffffff }), haloM = new THREE.SpriteMaterial({ map: softTex(128, 128, x => { const l = x.createRadialGradient(64, 64, 2, 64, 64, 64); l.addColorStop(0, 'rgba(255,214,150,.9)'); l.addColorStop(.25, 'rgba(255,190,110,.3)'); l.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = l; x.fillRect(0, 0, 128, 128); }, [255, 200, 128]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   for (const [x, z, s] of [[-.1, -11.2, 1], [8.4, -11.2, -1], [-8.6, -17.2, 1], [4, -17.2, 1]]) { const ir = std(0x4a5254, { metalness: .5, roughness: .5 }), p = add(new THREE.CylinderGeometry(.045, .07, 4.4, 12), ir); p.position.set(x, G + 2.2, z); box(.9, .05, .05, x + s * .42, G + 4.4, z, ir); box(.42, .07, .16, x + s * .8, G + 4.36, z, bulbM); const h = new THREE.Sprite(haloM); h.position.set(x + s * .8, G + 4.3, z + .1); h.scale.setScalar(2.2); group.add(h); if (z > -12) { const l = new THREE.PointLight(0xffc27a, 0, 13, 1.4); l.position.set(x + s * .8, G + 4.1, z + .3); group.add(l); lamps.push(l); perches.push({ pos: v3(x + s * .3, G + 4.43, z), dir: v3(1, 0, 0), kind: 'wire', group: 'lamp' + x, r: .01 }); } }
 
   K.sill(); K.finish([leaf, bush, bloom]); add(wood.build(), bark);

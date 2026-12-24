@@ -23,7 +23,7 @@ export class BirdCamera {
     const c = this.ctl = new OrbitControls(this.cam, dom); c.enablePan = c.enableZoom = false; c.enableDamping = true; c.dampingFactor = .09;
     c.touches.TWO = null;
     this.place(); this.ctl.target.copy(this.cam.position).add(new THREE.Vector3(0, .015, -1)); c.update();
-    // 移動視角與縮放互不牽動：按下的瞬間停住還沒跑完的縮放；只有兩指捏合、滾輪、縮放桿能改變縮放
+    // 移動視角與縮放互不牽動：按下的瞬間停住還沒跑完的縮放；只有兩指捏合、滾輪能改變縮放
     const pt = new Map(), drop = e => { pt.delete(e.pointerId); gap = 0; pinch = false; }; let gap = 0, pinch = false;
     const spread = () => { const [a, b] = [...pt.values()]; return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); };
     dom.addEventListener('pointerdown', e => { if (e.isPrimary) pt.clear(); pt.set(e.pointerId, e); this.follow = null; this.zoomTo = this.zoom; gap = pt.size === 2 ? spread() : 0; pinch = false; });

@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { seeded, smooth } from '../core/util.js';
 import { WIN } from '../core/window.js';
-import { barkMat, leafTex, leafMat, canvasTex, Wood, Foliage, wind } from './flora.js';
+import { barkMat, leafTex, leafMat, canvasTex, softTex, Wood, Foliage, wind } from './flora.js';
 const V = THREE.Vector3, v3 = (x, y, z) => new V(x, y, z);
 export const G = -1.0; // 地面高度
 
@@ -171,7 +171,7 @@ export function createParkScene({ low = false } = {}) {
   const iron = new THREE.MeshStandardMaterial({ color: 0x26302d, roughness: .5, metalness: .5 }), bulb = new THREE.MeshBasicMaterial({ color: 0xffffff });
   { const po = new THREE.Mesh(new THREE.LatheGeometry([[.12, 0], [.12, .08], [.06, .2], [.035, .35], [.03, 2.5], [.06, 2.54], [.03, 2.6]].map(a => new THREE.Vector2(...a)), 16), iron); po.castShadow = true; lampG.add(po); const gl = new THREE.Mesh(new THREE.SphereGeometry(.15, 20, 14), bulb); gl.position.y = 2.74; lampG.add(gl); const cp = new THREE.Mesh(new THREE.ConeGeometry(.2, .12, 20), iron); cp.position.y = 2.93; lampG.add(cp); }
   const lampL = new THREE.PointLight(0xffb866, 0, 11, 1.5); lampL.position.set(-1.5, G + 2.6, -12.5); group.add(lampL);
-  const haloM = new THREE.SpriteMaterial({ map: canvasTex(128, 128, x => { const l = x.createRadialGradient(64, 64, 2, 64, 64, 64); l.addColorStop(0, 'rgba(255,214,150,.9)'); l.addColorStop(.25, 'rgba(255,190,110,.3)'); l.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = l; x.fillRect(0, 0, 128, 128); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), halo = new THREE.Sprite(haloM); halo.position.set(-1.5, G + 2.74, -12.45); halo.scale.setScalar(2); group.add(halo);
+  const haloM = new THREE.SpriteMaterial({ map: softTex(128, 128, x => { const l = x.createRadialGradient(64, 64, 2, 64, 64, 64); l.addColorStop(0, 'rgba(255,214,150,.9)'); l.addColorStop(.25, 'rgba(255,190,110,.3)'); l.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = l; x.fillRect(0, 0, 128, 128); }, [255, 200, 128]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), halo = new THREE.Sprite(haloM); halo.position.set(-1.5, G + 2.74, -12.45); halo.scale.setScalar(2); group.add(halo);
 
   /* ---------- 給鳥用的地面取點 ---------- */
   const solid = [[5, -7.4, .9], [-4.6, -7, .75], [3.35, -12.2, 1], [-1.5, -12.6, .3], ...bushes.map(b => [b[0], b[1], b[2] + .1])];
