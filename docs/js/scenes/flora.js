@@ -7,6 +7,15 @@ export function canvasTex(w, h, f, repeat) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
+/**
+ * 半透明的柔邊貼圖（霧、水花、燈暈）：只取畫布的透明度，顏色固定用 rgb。
+ * iPhone 會在半透明漸層裡混入細微雜訊，換算回原色時溢位，畫面上就出現彩色小點；顏色不經過畫布就不會有。
+ */
+export function softTex(w, h, f, rgb = [255, 255, 255]) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); f(x, w, h);
+  const d = new Uint8Array(x.getImageData(0, 0, w, h).data.buffer); for (let i = 0; i < d.length; i += 4) d.set(rgb, i);
+  const t = new THREE.DataTexture(d, w, h); t.colorSpace = THREE.SRGBColorSpace; t.flipY = true; t.generateMipmaps = true; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return t;
+}
 export function barkMat(R, base = '#6f6152') {
   const f = (bump) => canvasTex(256, 512, (x, w, h) => {
     x.fillStyle = bump ? '#999' : base; x.fillRect(0, 0, w, h);

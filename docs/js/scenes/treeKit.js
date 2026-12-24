@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { smooth } from '../core/util.js';
 import { WIN } from '../core/window.js';
-import { canvasTex, Wood, instanced } from './flora.js';
+import { canvasTex, softTex, Wood, instanced } from './flora.js';
 const V = THREE.Vector3, v3 = (x, y, z) => new V(x, y, z);
 
 export function treeKit(group, R, perches, eye = v3(0, 1.62, 0)) {
@@ -55,7 +55,7 @@ export function fronds(R, n, L, arch, wid, cols = ['#5f8a38', '#6f9a42', '#50783
 }
 /** 薄霧帶：spots = [[x,y,z,寬,高]]；回傳 update(T, time, 濃度) */
 export function mistBand(group, R, spots) {
-  const t = canvasTex(256, 128, x => { for (let i = 0; i < 26; i++) { const X = 50 + R() * 156, Y = 46 + R() * 36, r = 20 + R() * 26, l = x.createRadialGradient(X, Y, 0, X, Y, r); l.addColorStop(0, 'rgba(255,255,255,.17)'); l.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = l; x.fillRect(0, 0, 256, 128); } });
+  const t = softTex(256, 128, x => { for (let i = 0; i < 26; i++) { const X = 50 + R() * 156, Y = 46 + R() * 36, r = 20 + R() * 26, l = x.createRadialGradient(X, Y, 0, X, Y, r); l.addColorStop(0, 'rgba(255,255,255,.17)'); l.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = l; x.fillRect(0, 0, 256, 128); } });
   const L = spots.map(([x, y, z, w, h]) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0, fog: false })); m.position.set(x, y, z); m.scale.set(w, h, 1); m.renderOrder = 2; m.userData = { x, s: R() * 9 }; group.add(m); return m; });
   return (T, time, k, sway = 1.2) => { for (const m of L) { m.visible = k > .02; m.material.opacity = k * smooth(3, 8, -m.position.z); m.material.color.copy(T.fog).lerp(T.hor, .4); m.position.x = m.userData.x + Math.sin(time * .06 + m.userData.s) * sway; } };
 }

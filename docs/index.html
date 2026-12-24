@@ -27,10 +27,11 @@
 <body>
 <div id="stage"></div>
 <div id="load"><h1>賞鳥窗戶</h1><p id="lt">正在推開窗戶…</p></div>
-<div id="place" class="ui" role="group" aria-label="場景"></div>
-<div id="who" class="ui" hidden></div>
-<div id="side" class="ui"><label for="zoom">拉近</label><input id="zoom" type="range" min="0" max="100" value="0"><span id="zoomv">1.0×</span><button id="home" type="button">回窗邊</button></div>
-<div id="tools" class="ui"><a href="#/guide">圖鑑</a><a href="#/support">贊助</a><button id="installBtn" type="button">安裝</button><button id="full" type="button" aria-pressed="false">全螢幕</button></div>
+<div id="top">
+  <div id="place" class="ui" role="group" aria-label="場景"></div>
+  <div id="tools" class="ui"><a href="#/guide">圖鑑</a><a href="#/support">贊助</a><button id="home" type="button">回窗邊</button><button id="installBtn" type="button">安裝</button><button id="full" type="button" aria-pressed="false">全螢幕</button></div>
+  <div id="who" class="ui" hidden></div>
+</div>
 <div id="tip" class="ui" role="status"></div>
 <nav id="dock" class="ui" aria-label="時段與拍照">
   <div id="times" role="group" aria-label="時段"><button type="button" data-p="auto">自動</button><button type="button" data-p="清晨">清晨</button><button type="button" data-p="白天">白天</button><button type="button" data-p="黃昏">黃昏</button><button type="button" data-p="夜晚">夜晚</button></div>

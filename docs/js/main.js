@@ -11,23 +11,28 @@ import { $, el, btn } from './ui/dom.js';
 import { setThumb } from './ui/thumbs.js';
 import { startRouter } from './ui/router.js';
 import { setupImmersive } from './ui/immersive.js';
+import { fillScreen } from './ui/screen.js';
 import { setupPwa } from './ui/pwa.js';
 import { guidePage } from './guide/guide.js';
 import { supportPage } from './pages/support.js';
 import { creditsPage } from './pages/credits.js';
 
 
+fillScreen();
 const engine = new Engine($('stage')), voice = new Voice(engine.camera, engine.time), ambience = new Ambience(voice); engine.time.snap();
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 $('place').append(...Object.entries(SCENES).map(([id, s]) => { const b = btn('', s.name); b.dataset.s = id; return b; }));
 let scene, birds;
+/** 螢幕太窄、場景列要左右滑時，把目前的場景捲到看得到的地方 */
+const showPlace = () => { const r = $('place'), b = r.querySelector('[aria-pressed=true]'); if (b) r.scrollLeft = b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2; };
+addEventListener('resize', showPlace);
 const periodsOf = id => PERIODS.filter(p => scene.rules.weights[p][id]);
 /** 只在某些月份自然出現的鳥，名單上註明月份 */
 const monthsOf = id => { const m = scene.rules.birds[id].months; return m ? `${m[0]}–${m.at(-1)}月，` : ''; };
 function enter(id) {
   birds?.stop(); voice.clear(); engine.camera.follow = null; scene = SCENES[id]; if (!scene.birds) { scene.place = scene.create({ low: engine.low }); scene.birds = new BirdSystem(engine, scene.place, scene.rules); scene.birds.voice = voice; scene.birds.on = event; }
   birds = scene.birds; engine.setPlace(scene.place); engine.systems = [birds, voice]; birds.resume(); ambience.set(id, engine.time.period); if (LOCAL) window.birdWindow = { engine, birds, voice, ambience, scene: id }; // 只在自己電腦上開發時，方便在主控台檢視
-  document.querySelectorAll('#place button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === id)); $('ptitle').textContent = scene.name + '的鳥'; buildList();
+  document.querySelectorAll('#place button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === id)); showPlace(); $('ptitle').textContent = scene.name + '的鳥'; buildList();
 }
 
 /* ---------- 時段 ---------- */
@@ -44,9 +49,7 @@ function event(e, who) { tip({ soar: `${who}在天上盤旋，小鳥都安靜了
 setInterval(() => {
   const n = new Map(); for (const v of birds.inView(engine.camera.cam)) if (v.size > .014) n.set(v.b.info.zh, (n.get(v.b.info.zh) || 0) + 1);
   $('who').textContent = [...n].slice(0, 5).map(([k, c]) => c > 1 ? `${k} ×${c}` : k).join('、'); $('who').hidden = !n.size;
-  const z = engine.camera.power; $('zoomv').textContent = z < 9.95 ? z.toFixed(1) + '×' : Math.round(z) + '×'; $('zoom').value = engine.camera.zoomTo * 100;
 }, 200);
-$('zoom').oninput = e => { engine.camera.zoomBy(e.target.value / 100 - engine.camera.zoomTo); };
 $('home').onclick = () => { const c = engine.camera; c.follow = null; c.zoomTo = 0; c.track({ gone: false, flying: false, size: 1, center: o => o.set(0, 1.565, -1) }); c.follow.locked = true; setTimeout(() => { if (c.follow?.bird.size === 1) c.follow = null; }, 1600); };
 
 /* ---------- 鳥類名單（跟著目前場景） ---------- */
@@ -87,7 +90,7 @@ document.querySelectorAll('#place button').forEach(b => b.onclick = () => { if (
 /* ---------- 圖鑑、贊助等頁面：打開時窗外暫停，關掉後接著看 ---------- */
 const paging = () => document.body.classList.contains('paging');
 enter('park'); showTime(); engine.start(); window.birdWindowReady = true; $('load').classList.add('done');
-setupImmersive({ tip, busy: () => paging() || !$('panel').hidden || !$('photo').hidden || !$('install').hidden }); setupPwa({ tip, closeAll });
+setupImmersive({ tip, stage: engine.renderer.domElement, busy: () => paging() || !$('panel').hidden || !$('photo').hidden || !$('install').hidden }); setupPwa({ tip, closeAll });
 startRouter({ guide: guidePage(voice), support: supportPage, credits: creditsPage }, {
   onOpen() { closeAll(); voice.clear(); voice.hold(true); engine.pause(true); },
   onClose() { voice.hold(false); engine.pause(false); buildList(); engine.resize(); },

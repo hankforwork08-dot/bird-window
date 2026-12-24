@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { seeded, smooth, lerp } from '../core/util.js';
 import { WIN } from '../core/window.js';
-import { canvasTex, barkMat, leafTex, leafMat, Wood, Foliage, wind, forest, thicket, bladeMat, clump, instanced } from './flora.js';
+import { canvasTex, softTex, barkMat, leafTex, leafMat, Wood, Foliage, wind, forest, thicket, bladeMat, clump, instanced } from './flora.js';
 import { bump, terrain, stones, scatterStones, mossy, grounds } from './terrain.js';
 const V = THREE.Vector3, v3 = (x, y, z) => new V(x, y, z);
 
@@ -64,10 +64,10 @@ export function createAlpineScene({ low = false } = {}) {
   add(wood.build(), bark); add(logs.build(), mossBark); add(leafA.build(), leafMat(leafTex(R, { n: 38, len: 46, wid: .28, cols: ['#3f6632', '#54803c', '#2f5028', '#6d8f45'] }), .03));
 
   /* ---------- 流動的霧、細雨、林間光束 ---------- */
-  const fogT = canvasTex(256, 128, x => { for (let i = 0; i < 26; i++) { const X = 50 + R() * 156, Y = 46 + R() * 36, r = 20 + R() * 26, l = x.createRadialGradient(X, Y, 0, X, Y, r); l.addColorStop(0, 'rgba(255,255,255,.17)'); l.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = l; x.fillRect(0, 0, 256, 128); } }), mists = [];
+  const fogT = softTex(256, 128, x => { for (let i = 0; i < 26; i++) { const X = 50 + R() * 156, Y = 46 + R() * 36, r = 20 + R() * 26, l = x.createRadialGradient(X, Y, 0, X, Y, r); l.addColorStop(0, 'rgba(255,255,255,.17)'); l.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = l; x.fillRect(0, 0, 256, 128); } }), mists = [];
   for (let i = 0; i < (low ? 16 : 26); i++) { const z = -5 - i * .85, m = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogT, transparent: true, depthWrite: false, opacity: 0, fog: false })); m.scale.set(6 + R() * 5, 1.5 + R() * 1.8, 1); m.position.set(0, G0 + .35 + R() * 1.7, z); m.renderOrder = 2; m.userData = { x: (R() * 2 - 1) * 9, v: .16 + R() * .22, w: 11 - z * .5 }; group.add(m); mists.push(m); }
   const NR = 420, rp = new Float32Array(NR * 6), drops = Array.from({ length: NR }, () => [(R() * 2 - 1) * 7, R() * 7, -2.4 - R() * 11]), rainG = new THREE.BufferGeometry(); rainG.setAttribute('position', new THREE.BufferAttribute(rp, 3)); const rainM = new THREE.LineBasicMaterial({ color: 0xdfe8ea, transparent: true, opacity: 0, depthWrite: false }), rain = new THREE.LineSegments(rainG, rainM); rain.frustumCulled = false; group.add(rain);
-  const beamT = canvasTex(64, 256, x => { const l = x.createLinearGradient(0, 0, 64, 0); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(.5, 'rgba(255,255,255,1)'); l.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = l; x.fillRect(0, 0, 64, 256); x.globalCompositeOperation = 'destination-in'; const v = x.createLinearGradient(0, 0, 0, 256); v.addColorStop(0, 'rgba(0,0,0,.9)'); v.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = v; x.fillRect(0, 0, 64, 256); }), beams = [[-1.4, -9.5, .8], [.6, -11.5, 1.1], [2.3, -10, .6], [-2.8, -12.5, 1]].map(([x, z, w]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 8), new THREE.MeshBasicMaterial({ map: beamT, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.position.set(x, 2.3, z); m.rotation.z = -.32; m.renderOrder = 2; group.add(m); return m; });
+  const beamT = softTex(64, 256, x => { const l = x.createLinearGradient(0, 0, 64, 0); l.addColorStop(0, 'rgba(255,255,255,0)'); l.addColorStop(.5, 'rgba(255,255,255,1)'); l.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = l; x.fillRect(0, 0, 64, 256); x.globalCompositeOperation = 'destination-in'; const v = x.createLinearGradient(0, 0, 0, 256); v.addColorStop(0, 'rgba(0,0,0,.9)'); v.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = v; x.fillRect(0, 0, 64, 256); }), beams = [[-1.4, -9.5, .8], [.6, -11.5, 1.1], [2.3, -10, .6], [-2.8, -12.5, 1]].map(([x, z, w]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 8), new THREE.MeshBasicMaterial({ map: beamT, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.position.set(x, 2.3, z); m.rotation.z = -.32; m.renderOrder = 2; group.add(m); return m; });
 
   /* ---------- 給鳥的取點 ---------- */
   const near = (x, z) => list.some(s => s[4] > .15 && Math.hypot(s[0] - x, s[2] - z) < s[4] + .5) || blocks.some(([c, r, s]) => s && s > .12 && s < .4 && Math.hypot(c.x - x, c.z - z) < .65);

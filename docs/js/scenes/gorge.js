@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import { seeded, smooth, lerp } from '../core/util.js';
-import { barkMat, leafTex, leafMat, canvasTex, Wood, Foliage, wind, forest, thicket, instanced } from './flora.js';
+import { barkMat, leafTex, leafMat, canvasTex, softTex, Wood, Foliage, wind, forest, thicket, instanced } from './flora.js';
 import { bump, terrain, stones, scatterStones, grounds } from './terrain.js';
 import { createFlow } from './flow.js';
 import { treeKit, climbable, treeHole, litterTex, trailTex, fronds, mistBand, pathField, ridge } from './treeKit.js';
@@ -44,7 +44,7 @@ export function createGorgeScene({ low = false } = {}) {
       #include <colorspace_fragment>
       }` });
     for (const [x0, w, z0] of [[-.12, .95, 0], [1.38, .8, .06]]) { const g = new THREE.PlaneGeometry(w, 1, 14, 20), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = .5 - p.getY(i), x = p.getX(i); p.setXYZ(i, x0 + x * (1 + y * .25) + .03 * Math.sin(y * 7 + x * 4), WY + FH * (1 - y) + .02, FZ - .32 + z0 + .5 * Math.sqrt(y) + .05 * Math.sin(x * 9)); } const m = new THREE.Mesh(g, fm); m.renderOrder = 2; group.add(m); } }
-  const puffT = canvasTex(128, 128, x => { for (let i = 0; i < 22; i++) { const X = 34 + R() * 60, Y = 34 + R() * 60, r = 8 + R() * 22, l = x.createRadialGradient(X, Y, 0, X, Y, r); l.addColorStop(0, 'rgba(255,255,255,.3)'); l.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = l; x.fillRect(0, 0, 128, 128); } }), puffs = Array.from({ length: 16 }, (_, i) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffT, transparent: true, depthWrite: false })); m.userData = { x: (i % 2 ? -.12 : 1.4) + (R() - .5) * .8, s: R(), v: .28 + R() * .2 }; m.renderOrder = 3; group.add(m); return m; });
+  const puffT = softTex(128, 128, x => { for (let i = 0; i < 22; i++) { const X = 34 + R() * 60, Y = 34 + R() * 60, r = 8 + R() * 22, l = x.createRadialGradient(X, Y, 0, X, Y, r); l.addColorStop(0, 'rgba(255,255,255,.3)'); l.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = l; x.fillRect(0, 0, 128, 128); } }), puffs = Array.from({ length: 16 }, (_, i) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffT, transparent: true, depthWrite: false })); m.userData = { x: (i % 2 ? -.12 : 1.4) + (R() - .5) * .8, s: R(), v: .28 + R() * .2 }; m.renderOrder = 3; group.add(m); return m; });
   const ND = low ? 90 : 190, dp = new Float32Array(ND * 3), D = Array.from({ length: ND }, () => { const f = foam[Math.floor(R() * Math.min(12, foam.length))], fall = R() < .5; return fall ? [(R() < .5 ? -.12 : 1.4) + (R() - .5) * .9, FZ + .35, R(), (R() - .5) * 1.3, .9 + R() * 1.1] : [f[0] - .2 + R() * .3, f[1] - f[2] * .6, R(), (R() - .3) * .5, .35 + R() * .5]; }), dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3)); const dm = new THREE.PointsMaterial({ size: .032, color: 0xffffff, transparent: true, opacity: .8, depthWrite: false }), drops = new THREE.Points(dg, dm); drops.frustumCulled = false; group.add(drops);
 
   /* ---------- 樹 ---------- */

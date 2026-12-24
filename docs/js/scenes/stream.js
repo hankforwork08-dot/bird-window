@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { seeded, smooth, clamp, lerp } from '../core/util.js';
 import { WIN } from '../core/window.js';
-import { barkMat, leafTex, leafMat, canvasTex, Wood, Foliage, wind, forest, thicket, bladeMat, clump, instanced } from './flora.js';
+import { barkMat, leafTex, leafMat, canvasTex, softTex, Wood, Foliage, wind, forest, thicket, bladeMat, clump, instanced } from './flora.js';
 import { createFlow } from './flow.js';
 const V = THREE.Vector3, v3 = (x, y, z) => new V(x, y, z);
 
@@ -95,7 +95,7 @@ export function createStreamScene({ low = false } = {}) {
   add(wood.build(), bark); add(cane.build(), new THREE.MeshLambertMaterial({ color: 0x8d9150 })); add(leafA.build(), leafMat(leafTex(R, { n: 34, len: 44, wid: .34, cols: ['#4a7434', '#6b9242', '#385c2a', '#93a552'] }))); add(leafB.build(), leafMat(leafTex(R, { n: 38, len: 52, wid: .22, cols: ['#5a8238', '#7fa04a', '#456a2c', '#a0ad5a'] }), .045));
 
   /* ---------- 薄霧 ---------- */
-  const fogT = canvasTex(256, 128, x => { for (let i = 0; i < 26; i++) { const X = 50 + R() * 156, Y = 46 + R() * 36, r = 20 + R() * 26, l = x.createRadialGradient(X, Y, 0, X, Y, r); l.addColorStop(0, 'rgba(255,255,255,.17)'); l.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = l; x.fillRect(0, 0, 256, 128); } }), mists = [];
+  const fogT = softTex(256, 128, x => { for (let i = 0; i < 26; i++) { const X = 50 + R() * 156, Y = 46 + R() * 36, r = 20 + R() * 26, l = x.createRadialGradient(X, Y, 0, X, Y, r); l.addColorStop(0, 'rgba(255,255,255,.17)'); l.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = l; x.fillRect(0, 0, 256, 128); } }), mists = [];
   for (let i = 0; i < 15; i++) { const c = course.getPointAt(.14 + i * .05), m = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogT, transparent: true, depthWrite: false, opacity: 0, fog: false })); m.position.set(c.x, WY + .32 + R() * .2, c.z); m.scale.set(5.5 + R() * 4, 1.0 + R() * .7, 1); m.renderOrder = 2; m.userData = { x: c.x, s: R() * 9 }; group.add(m); mists.push(m); }
 
   /* ---------- 給鳥的取點 ---------- */
