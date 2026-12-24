@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "賞鳥窗戶",
+  "short_name": "賞鳥窗戶",
+  "description": "從一扇木窗望出去的 3D 賞鳥小品：八個台灣場景、100 種鳥、真實野外叫聲與鳥類圖鑑。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#22302a",
+  "theme_color": "#22302a",
+  "categories": ["education", "entertainment"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "鳥類圖鑑", "url": "./#/guide", "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

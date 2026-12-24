@@ -1,0 +1,95 @@
+/** 進入點：組裝引擎＋場景＋鳥，並接上操作介面 */
+import { Engine } from './core/engine.js';
+import { BirdSystem } from './core/birdSystem.js';
+import { PERIODS } from './core/time.js';
+import { SCENES } from './scenes/index.js';
+import { BIRDS } from './birds/registry.js';
+import { takePhoto, savePhoto, seen } from './core/photo.js';
+import { Voice } from './core/voice.js';
+import { Ambience } from './core/ambience.js';
+import { $, el, btn } from './ui/dom.js';
+import { setThumb } from './ui/thumbs.js';
+import { startRouter } from './ui/router.js';
+import { setupImmersive } from './ui/immersive.js';
+import { setupPwa } from './ui/pwa.js';
+import { guidePage } from './guide/guide.js';
+import { supportPage } from './pages/support.js';
+import { creditsPage } from './pages/credits.js';
+
+
+const engine = new Engine($('stage')), voice = new Voice(engine.camera, engine.time), ambience = new Ambience(voice); engine.time.snap();
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+$('place').append(...Object.entries(SCENES).map(([id, s]) => { const b = btn('', s.name); b.dataset.s = id; return b; }));
+let scene, birds;
+const periodsOf = id => PERIODS.filter(p => scene.rules.weights[p][id]);
+/** 只在某些月份自然出現的鳥，名單上註明月份 */
+const monthsOf = id => { const m = scene.rules.birds[id].months; return m ? `${m[0]}–${m.at(-1)}月，` : ''; };
+function enter(id) {
+  birds?.stop(); voice.clear(); engine.camera.follow = null; scene = SCENES[id]; if (!scene.birds) { scene.place = scene.create({ low: engine.low }); scene.birds = new BirdSystem(engine, scene.place, scene.rules); scene.birds.voice = voice; scene.birds.on = event; }
+  birds = scene.birds; engine.setPlace(scene.place); engine.systems = [birds, voice]; birds.resume(); ambience.set(id, engine.time.period); if (LOCAL) window.birdWindow = { engine, birds, voice, ambience, scene: id }; // 只在自己電腦上開發時，方便在主控台檢視
+  document.querySelectorAll('#place button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === id)); $('ptitle').textContent = scene.name + '的鳥'; buildList();
+}
+
+/* ---------- 時段 ---------- */
+const times = [...document.querySelectorAll('#times button')];
+const showTime = () => times.forEach(b => { const on = b.dataset.p === (engine.time.mode === 'auto' ? 'auto' : engine.time.period); b.setAttribute('aria-pressed', on); b.classList.toggle('now', engine.time.mode === 'auto' && b.dataset.p === engine.time.period); });
+times.forEach(b => b.onclick = () => { b.dataset.p === 'auto' ? engine.time.auto() : engine.time.hold(b.dataset.p); showTime(); });
+engine.time.onChange(p => { ambience.set(undefined, p); showTime(); markActive(); });
+
+/* ---------- 提示 ---------- */
+let tipT; const tip = (s, ms = 4200) => { $('tip').textContent = s; $('tip').classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => $('tip').classList.remove('on'), ms); };
+function event(e, who) { tip({ soar: `${who}在天上盤旋，小鳥都安靜了下來。`, wave: '鳥浪來了！好幾種小鳥混群穿過樹冠。', mob: `小鳥發現${who}了，正圍著牠叫鬧。`, hawk: '鳳頭蒼鷹來了，大家躲起來！', hawkgone: '鷹飛走了，等一會兒鳥才會回來。', crowd: scene.rules.scatterText || '太熱鬧了，全部驚飛！', fog: scene.rules.fogText }[e]); }
+
+/* ---------- 畫面裡有誰 ---------- */
+setInterval(() => {
+  const n = new Map(); for (const v of birds.inView(engine.camera.cam)) if (v.size > .014) n.set(v.b.info.zh, (n.get(v.b.info.zh) || 0) + 1);
+  $('who').textContent = [...n].slice(0, 5).map(([k, c]) => c > 1 ? `${k} ×${c}` : k).join('、'); $('who').hidden = !n.size;
+  const z = engine.camera.power; $('zoomv').textContent = z < 9.95 ? z.toFixed(1) + '×' : Math.round(z) + '×'; $('zoom').value = engine.camera.zoomTo * 100;
+}, 200);
+$('zoom').oninput = e => { engine.camera.zoomBy(e.target.value / 100 - engine.camera.zoomTo); };
+$('home').onclick = () => { const c = engine.camera; c.follow = null; c.zoomTo = 0; c.track({ gone: false, flying: false, size: 1, center: o => o.set(0, 1.565, -1) }); c.follow.locked = true; setTimeout(() => { if (c.follow?.bird.size === 1) c.follow = null; }, 1600); };
+
+/* ---------- 鳥類名單（跟著目前場景） ---------- */
+let cards = {}; const closeAll = () => { $('panel').hidden = $('photo').hidden = $('install').hidden = true; };
+function buildList() {
+  cards = {}; $('list').replaceChildren();
+  for (const b of BIRDS.filter(b => scene.rules.birds[b.id])) {
+    const c = el('button', 'bird'); c.type = 'button'; const i = el('img'); i.alt = ''; i.width = 130; i.height = 100; const t = el('span', 'nm', b.zh), s = el('span', 'sub', monthsOf(b.id) + periodsOf(b.id).join('・')), k = el('span', 'got', '拍過'); k.hidden = !seen.data[b.id]; i.loading = 'lazy'; c.append(i, t, s, k); $('list').append(c); cards[b.id] = { c, i, k, id: b.id };
+    c.onclick = () => { closeAll(); if (birds.hawk && b.id !== 'goshawk') return tip('老鷹還在附近，等牠離開再找。'); const P = periodsOf(b.id); if (!P.includes(engine.time.period)) { engine.time.hold(P[0]); showTime(); }
+      voice.warm(b.id); const q = birds.summon(b.id); if (q) { engine.camera.track(q); tip(`${b.zh}：${b.story}`, 7000); } };
+  } markActive(); count(); if (!$('panel').hidden) drawThumbs();
+}
+function markActive() { for (const id in cards) cards[id].c.classList.toggle('off', !periodsOf(id).includes(engine.time.period)); }
+function count() { const ids = Object.keys(cards); $('cnt').textContent = `拍到 ${ids.filter(id => seen.data[id]).length} / ${ids.length} 種`; }
+const drawThumbs = () => { for (const c of Object.values(cards)) if (!c.i.src) setThumb(c.i, c.id); };
+$('birds').onclick = () => { const open = $('panel').hidden; closeAll(); $('panel').hidden = !open; if (!$('panel').hidden) { drawThumbs(); $('px').focus(); } };
+document.querySelectorAll('.x').forEach(x => x.onclick = closeAll); addEventListener('keydown', e => { if (document.body.classList.contains('paging')) { if (e.key === 'Escape') location.hash = '#/'; return; } if (e.key === 'Escape') closeAll(); if (e.key === ' ' && e.target === document.body) { e.preventDefault(); $('shoot').click(); } });
+
+/* ---------- 拍照 ---------- */
+let shot = null, url;
+$('shoot').onclick = async () => {
+  const p = await takePhoto(engine, birds); $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
+  shot = p.blob; if (url) URL.revokeObjectURL(url); $('pic').src = url = URL.createObjectURL(p.blob);
+  $('cap').textContent = p.birds.length ? p.birds.map(b => b.info.zh + (b.n > 1 ? ` ×${b.n}` : '')).join('、') : '這張沒有拍到鳥';
+  const f = p.birds.filter(b => b.fresh).map(b => b.info.zh); $('new').textContent = f.length ? `第一次拍到：${f.join('、')}` : ''; p.birds.forEach(b => cards[b.info.id].k.hidden = false); count(); $('panel').hidden = true; $('photo').hidden = false; $('save').textContent = '下載照片';
+};
+$('save').onclick = async () => { try { $('save').textContent = await savePhoto(shot, `bird-window-${Date.now()}.jpg`) ? '已送出下載' : '請長按照片儲存'; } catch { $('save').textContent = '沒有存成，再試一次'; } };
+
+/* ---------- 聲音：預設開啟，第一次點擊後出聲 ---------- */
+// 手機要到「手指放開」才算一次點擊，所以按下與放開都聽
+for (const n of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(n, () => { if (voice.on && voice.ctx?.state !== 'running') { voice.unlock(); ambience.set(); } }, true);
+document.addEventListener('visibilitychange', () => { if (!voice.ctx) return; if (document.hidden) voice.ctx.suspend(); else if (voice.on || paging()) voice.ctx.resume(); });
+$('snd').onclick = () => { voice.set(!voice.on); if (voice.on) ambience.set(); $('snd').setAttribute('aria-pressed', voice.on); $('snd').querySelector('span').textContent = voice.on ? '聲音開' : '聲音關'; };
+
+/* ---------- 換場景 ---------- */
+document.querySelectorAll('#place button').forEach(b => b.onclick = () => { if (SCENES[b.dataset.s] === scene) return; closeAll(); $('lt').textContent = SCENES[b.dataset.s].wait; $('load').classList.remove('done'); setTimeout(() => { try { enter(b.dataset.s); engine.step(.016); engine.render(); } finally { $('load').classList.add('done'); } }, 420); });
+
+/* ---------- 圖鑑、贊助等頁面：打開時窗外暫停，關掉後接著看 ---------- */
+const paging = () => document.body.classList.contains('paging');
+enter('park'); showTime(); engine.start(); window.birdWindowReady = true; $('load').classList.add('done');
+setupImmersive({ tip, busy: () => paging() || !$('panel').hidden || !$('photo').hidden || !$('install').hidden }); setupPwa({ tip, closeAll });
+startRouter({ guide: guidePage(voice), support: supportPage, credits: creditsPage }, {
+  onOpen() { closeAll(); voice.clear(); voice.hold(true); engine.pause(true); },
+  onClose() { voice.hold(false); engine.pause(false); buildList(); engine.resize(); },
+});
+setTimeout(() => tip((engine.low ? '拖曳轉動視線，雙指拉近。' : '拖曳轉動視線，滾輪拉近。') + '點一下畫面就會有聲音。', 7000), 900);

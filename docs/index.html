@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<!-- RELEASE-BEGIN 由 npm run release 產生 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/three@0.170.0/ 'sha256-7VUYuCfSTrI+D9Y4Cu6fdSff8mmVLLsdk7wmAJ6WunM='; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"},"integrity":{"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js":"sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28","https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js":"sha384-aJoe4qqS/DgF2jh9njAuvA6QIveJYoCuYOfYjdFY8P3eawzmc9bEQ40jq2TvOyuP"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" integrity="sha384-IDC7sAMAIMB/TZ6dgKKPPAKZ2bXXXP8+FBMBC8cU319eBhKITx+PaalhfDkDNH28" crossorigin="anonymous">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js" integrity="sha384-aJoe4qqS/DgF2jh9njAuvA6QIveJYoCuYOfYjdFY8P3eawzmc9bEQ40jq2TvOyuP" crossorigin="anonymous">
+<!-- RELEASE-END -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>賞鳥窗戶</title>
+<meta name="description" content="從一扇木窗望出去的 3D 賞鳥小品：八個台灣場景、100 種鳥、真實野外叫聲，還有可以轉著看的鳥類圖鑑。">
+<meta name="theme-color" content="#22302a">
+<meta name="referrer" content="no-referrer">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="賞鳥窗戶">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="stylesheet" href="./css/app.css">
+<link rel="stylesheet" href="./css/pages.css">
+</head>
+<body>
+<div id="stage"></div>
+<div id="load"><h1>賞鳥窗戶</h1><p id="lt">正在推開窗戶…</p></div>
+<div id="place" class="ui" role="group" aria-label="場景"></div>
+<div id="who" class="ui" hidden></div>
+<div id="side" class="ui"><label for="zoom">拉近</label><input id="zoom" type="range" min="0" max="100" value="0"><span id="zoomv">1.0×</span><button id="home" type="button">回窗邊</button></div>
+<div id="tools" class="ui"><a href="#/guide">圖鑑</a><a href="#/support">贊助</a><button id="installBtn" type="button">安裝</button><button id="full" type="button" aria-pressed="false">全螢幕</button></div>
+<div id="tip" class="ui" role="status"></div>
+<nav id="dock" class="ui" aria-label="時段與拍照">
+  <div id="times" role="group" aria-label="時段"><button type="button" data-p="auto">自動</button><button type="button" data-p="清晨">清晨</button><button type="button" data-p="白天">白天</button><button type="button" data-p="黃昏">黃昏</button><button type="button" data-p="夜晚">夜晚</button></div>
+  <button id="snd" type="button" aria-pressed="true"><span>聲音開</span></button>
+  <button id="shoot" type="button" aria-label="拍照" title="拍照"></button>
+  <button id="birds" type="button">找鳥</button>
+</nav>
+<section id="panel" class="sheet" hidden aria-label="這裡的鳥"><header><h2 id="ptitle">公園的鳥</h2><button class="x" id="px" type="button">關閉</button></header><p>點一種鳥，牠會飛來，鏡頭跟著牠。<span id="cnt"></span></p><div id="scroll"><div id="list"></div><p><a class="src" href="#/credits">鳥叫聲與素材的來源、授權</a></p></div></section>
+<section id="photo" class="sheet" hidden aria-label="剛拍的照片"><img id="pic" alt="剛拍下的窗外照片"><p id="cap"></p><p id="new"></p><div class="row"><button class="x" type="button">關閉</button><button id="save" type="button">下載照片</button></div></section>
+<section id="install" class="sheet" hidden aria-label="加入主畫面"></section>
+<div id="flash"></div>
+<main id="page" class="page" hidden tabindex="-1"></main>
+<div id="rotate" role="dialog" aria-label="請將手機轉為橫向">
+  <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><rect x="31" y="14" width="38" height="72" rx="7"/><path d="M45 78h10"/></svg>
+  <p>請將手機轉為橫向，以獲得最佳體驗</p>
+  <small>轉過去沒反應的話，請先關閉手機的「直向鎖定」。</small>
+  <button class="main" id="rotateGo" type="button" hidden>全螢幕並轉為橫向</button>
+  <button class="sub2" id="rotateSkip" type="button">先用直向看看</button>
+</div>
+<div id="update" role="status" hidden>有新版本 <button type="button">更新</button></div>
+<script src="./js/boot.js"></script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

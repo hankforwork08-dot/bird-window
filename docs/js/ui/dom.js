@@ -1,0 +1,13 @@
+/** 建立畫面元素的小工具。文字一律走 textContent，網址只收 https，資料裡就算混進標籤也不會被執行 */
+export const $ = id => document.getElementById(id);
+export const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k !== undefined && k !== null)); return e; };
+export const btn = (cls, text, onclick) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = onclick; return b; };
+/** 對外連結：另開分頁、不帶來源頁資訊 */
+export const link = (url, cls, ...kids) => { const a = el('a', cls, ...kids); let ok = false; try { ok = new URL(url).protocol === 'https:'; } catch { } if (ok) { a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; } return a; };
+/** 站內連結 */
+export const to = (hash, cls, ...kids) => { const a = el('a', cls, ...kids); a.href = hash; return a; };
+const NS = 'http://www.w3.org/2000/svg';
+/** 線條圖示：給 path 的 d 即可 */
+export const icon = (box, d, fill = false) => { const s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'); s.setAttribute('viewBox', box); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); for (const [k, v] of fill ? [['fill', 'currentColor']] : [['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '2'], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round']]) p.setAttribute(k, v); s.append(p); return s; };
+/** 每一頁共用的頂欄 */
+export const bar = (title, back = '#/', backText = '回到窗邊', extra) => el('header', 'bar', to(back, 'back', backText), el('h1', '', title), extra);
