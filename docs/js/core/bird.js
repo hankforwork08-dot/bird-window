@@ -41,7 +41,7 @@ export class Bird {
     const D = A.distanceTo(B), M = a1.copy(A).lerp(B, .5).clone(); M.y += o.arc ?? clamp(D * .16, .15, 1.4); const c1 = A.clone().lerp(M, .75), c2 = B.clone().lerp(M, .55); c1.y += .25; c2.y += dest.kind === 'gone' ? 0 : .3;
     if (dest.kind === 'sill') c2.set(B.x, B.y + .5, -2.2);
     const v = o.speed || clamp(3.1 + D * .28, 2.2, 7.5) * (this.small ? 1.05 : .95); const c = o.path ? new THREE.CatmullRomCurve3([A, ...o.path, B]) : new THREE.CubicBezierCurve3(A, c1, c2, B); this.flight = { c, flash: o.flash, t: 0, d: Math.max(.32, o.path ? c.getLength() : c1.distanceTo(A) + c2.distanceTo(c1) + B.distanceTo(c2)) / v, to: B, done, land: dest.kind !== 'gone', flare: dest.kind !== 'gone' && !o.dash };
-    this.flying = true; this.action = null; this.walkTo = null; this.asleep = false; this.prop('worm', false); if (!o.dash) this.prop('fish', !!o.fish); this.swimming = false; this.sink = 0; this.trunkMode = false; this.obj.rotation.set(0, this.yaw, 0);
+    this.flying = true; this.action = null; this.hop = null; /* 小跳到一半就起飛：不清掉的話，落地後會被拉回原來的高處 */ this.walkTo = null; this.asleep = false; this.prop('worm', false); if (!o.dash) this.prop('fish', !!o.fish); this.swimming = false; this.sink = 0; this.trunkMode = false; this.obj.rotation.set(0, this.yaw, 0);
   }
   settle() {
     const d = this.dest; this.flying = false; this.onGround = this.isLand(d.kind); this.swimming = d.kind === 'water'; this.wetAt = this.age; if (this.swimming) this.ripple(this.size * .9, .8, true); this.trunkMode = d.kind === 'trunk'; this.wait = rand(.15, .7);

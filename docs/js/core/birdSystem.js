@@ -29,7 +29,7 @@ export class BirdSystem {
   freePerch(homes, near, dist = 2.4, size = 0, rule = {}) {
     const bigs = rule.avoid || rule.shy ? this.birds.filter(b => b.rule.big && !b.leaving) : [], calm = p => !bigs.some(b => b.here.distanceTo(p) < 2.2);
     for (const h of [pick(homes), ...homes]) {
-      if (this.place.landKinds.includes(h)) { const k = h === 'path' ? 'ground' : h, sp = rule.space || .3; let q; for (let i = 0; i < 9; i++) { q = near && rand() < .8 ? this.place.groundPoint(k, near, 1.5) : this.place.groundPoint(h); if (calm(q) && !this.birds.some(b => !b.leaving && b.here.distanceTo(q) < sp)) break; } return { pos: q, kind: h }; }
+      if (this.place.landKinds.includes(h)) { const k = h === 'path' ? 'ground' : h, sp = rule.space || .3; let q; for (let i = 0; i < 9; i++) { q = near && rand() < .8 ? this.place.groundPoint(k, near, 1.5) : this.place.groundPoint(h); if (near && q.y > this.place.heightAt(q.x, q.z) + .1) q = this.place.groundPoint(h); /* 同伴停在高處、底下沒有這種地面時，改到別處落地，不停在半空 */ if (calm(q) && !this.birds.some(b => !b.leaving && b.here.distanceTo(q) < sp)) break; } return { pos: q, kind: h }; }
       if (h === 'water') { let q; for (let i = 0; i < 9; i++) { q = this.place.water.point(near && rand() < .9 ? near : null); if (calm(q) && !this.birds.some(b => !b.leaving && b.here.distanceTo(q) < .6)) break; } return { pos: q, kind: h }; }
       let c = this.perches.filter(p => !p.bird && this.match(p, h) && calm(p.pos)); if (size > .3) c = c.filter(p => !this.perches.some(q => q !== p && q.bird && q.pos.distanceTo(p.pos) < size * .55));
       if (near) { const n = c.filter(p => p.pos.distanceTo(near) < dist); if (n.length) c = n; } if (c.length) return pick(c);
