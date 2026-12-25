@@ -1,5 +1,6 @@
 import { WebGLRenderTarget, SRGBColorSpace } from 'three';
 import { birdById } from '../birds/registry.js';
+import { IOS } from './device.js';
 /** 拍照與「看過的鳥」紀錄（localStorage，日後圖鑑直接讀） */
 const KEY = 'birdwindow.seen.v1';
 export const seen = {
@@ -24,9 +25,18 @@ export async function takePhoto(engine, birds) {
   for (const v of found) if (ok.has(v.b.id)) { const c = caught.get(v.b.id); if (c) c.n++; else caught.set(v.b.id, { info: v.b.info, n: 1, fresh: seen.add(v.b.id, v.b.sex) }); }
   return { blob, birds: [...caught.values()] };
 }
-/** 下載：網頁版走平台的存檔功能，本機檔案走一般下載 */
+/**
+ * 存照片，回傳結果：shared 分享選單已完成、cancel 使用者關掉選單、download 已下載、none 這個瀏覽器存不了
+ *   iPhone、iPad：網頁下載只會進「檔案」，改開系統的分享選單，按「儲存影像」就進相簿。
+ *   Android、電腦：直接下載。Android 會把下載的圖片放進相簿，分享選單裡反而不一定有存檔的選項。
+ * 分享選單只能在點擊當下打開，所以呼叫 share 之前不可以有 await。
+ */
 let api; const inClaude = !!window.claude?.use; if (inClaude) window.claude.use('downloads').then(d => api = d).catch(() => {});
 export async function savePhoto(blob, filename) {
-  if (inClaude) { if (!api) return false; await api.save({ filename, data: blob }); return true; }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
+  if (inClaude) { if (!api) return 'none'; await api.save({ filename, data: blob }); return 'download'; }
+  if (IOS) {
+    const data = { files: [new File([blob], filename, { type: blob.type })] }; if (!navigator.canShare?.(data)) return 'none';
+    try { await navigator.share(data); return 'shared'; } catch (e) { if (e.name === 'AbortError' || e.name === 'InvalidStateError') return 'cancel'; } // 其他失敗改用下載
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return 'download';
 }

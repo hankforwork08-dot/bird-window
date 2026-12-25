@@ -5,9 +5,10 @@ import { PERIODS } from './core/time.js';
 import { SCENES } from './scenes/index.js';
 import { BIRDS } from './birds/registry.js';
 import { takePhoto, savePhoto, seen } from './core/photo.js';
+import { IOS, ANDROID } from './core/device.js';
 import { Voice } from './core/voice.js';
 import { Ambience } from './core/ambience.js';
-import { $, el, btn, gotMark } from './ui/dom.js';
+import { $, el, btn, camera, gotMark } from './ui/dom.js';
 import { setThumb } from './ui/thumbs.js';
 import { startRouter } from './ui/router.js';
 import { setupImmersive } from './ui/immersive.js';
@@ -56,11 +57,13 @@ let cards = {}; const closeAll = () => { $('panel').hidden = $('photo').hidden =
 function buildList() {
   cards = {}; $('list').replaceChildren();
   for (const b of BIRDS.filter(b => scene.rules.birds[b.id])) {
-    const c = el('button', 'bird'); c.type = 'button'; const i = el('img'); i.alt = ''; i.width = 130; i.height = 100; const t = el('span', 'nm', b.zh), s = el('span', 'sub', monthsOf(b.id) + periodsOf(b.id).join('・')), k = gotMark(); k.hidden = !seen.data[b.id]; i.loading = 'lazy'; c.append(i, t, s, k); $('list').append(c); cards[b.id] = { c, i, k, id: b.id };
+    const c = el('button', 'bird'); c.type = 'button'; const i = el('img'); i.alt = ''; i.width = 130; i.height = 100; const t = el('span', 'nm', b.zh), s = el('span', 'sub', monthsOf(b.id) + periodsOf(b.id).join('・')), k = gotMark(); i.loading = 'lazy'; c.append(i, t, s, k); $('list').append(c); cards[b.id] = { c, i, k, id: b.id }; lock(b.id);
     c.onclick = () => { closeAll(); if (birds.hawk && b.id !== 'goshawk') return tip('老鷹還在附近，等牠離開再找。'); const P = periodsOf(b.id); if (!P.includes(engine.time.period)) { engine.time.hold(P[0]); showTime(); }
       voice.warm(b.id); const q = birds.summon(b.id); if (q) { engine.camera.track(q); tip(`${b.zh}：${b.story}`, 7000); } };
   } markActive(); count(); if (!$('panel').hidden) drawThumbs();
 }
+/** 沒拍過的鳥只有剪影，不能點；拍到後開放 */
+function lock(id) { const { c, k } = cards[id], no = !seen.data[id]; c.disabled = k.hidden = no; c.classList.toggle('locked', no); }
 function markActive() { for (const id in cards) cards[id].c.classList.toggle('off', !periodsOf(id).includes(engine.time.period)); }
 function count() { const ids = Object.keys(cards); $('cnt').textContent = `拍到 ${ids.filter(id => seen.data[id]).length} / ${ids.length} 種`; }
 const drawThumbs = () => { for (const c of Object.values(cards)) if (!c.i.src) setThumb(c.i, c.id); };
@@ -68,14 +71,16 @@ $('birds').onclick = () => { const open = $('panel').hidden; closeAll(); $('pane
 document.querySelectorAll('.x').forEach(x => x.onclick = closeAll); addEventListener('keydown', e => { if (document.body.classList.contains('paging')) { if (e.key === 'Escape') location.hash = '#/'; return; } if (e.key === 'Escape') closeAll(); if (e.key === ' ' && e.target === document.body) { e.preventDefault(); $('shoot').click(); } });
 
 /* ---------- 拍照 ---------- */
-let shot = null, url;
+let shot = null, url; const HOW = IOS ? '按「儲存照片」，再選「儲存影像」，就會存進相簿。' : '';
+$('shoot').append(camera());
 $('shoot').onclick = async () => {
   const p = await takePhoto(engine, birds); $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
   shot = p.blob; if (url) URL.revokeObjectURL(url); $('pic').src = url = URL.createObjectURL(p.blob);
   $('cap').textContent = p.birds.length ? p.birds.map(b => b.info.zh + (b.n > 1 ? ` ×${b.n}` : '')).join('、') : '這張沒有拍到鳥';
-  const f = p.birds.filter(b => b.fresh).map(b => b.info.zh); $('new').textContent = f.length ? `第一次拍到：${f.join('、')}` : ''; p.birds.forEach(b => cards[b.info.id].k.hidden = false); count(); $('panel').hidden = true; $('photo').hidden = false; $('save').textContent = '下載照片';
+  const f = p.birds.filter(b => b.fresh).map(b => b.info.zh); $('new').textContent = f.length ? `第一次拍到：${f.join('、')}` : ''; p.birds.forEach(b => lock(b.info.id)); count(); $('panel').hidden = true; $('photo').hidden = false; $('how').textContent = HOW;
 };
-$('save').onclick = async () => { try { $('save').textContent = await savePhoto(shot, `bird-window-${Date.now()}.jpg`) ? '已送出下載' : '請長按照片儲存'; } catch { $('save').textContent = '沒有存成，再試一次'; } };
+const SAVED = { shared: '完成了。剛才選「儲存影像」的話，照片就在相簿裡。', cancel: HOW, download: IOS ? '已下載到「檔案」。' : ANDROID ? '已下載，通常在相簿的「Download」裡。' : '已下載。', none: '請長按上面的照片，再選儲存。' };
+$('save').onclick = async () => { let r = '沒有存成，再試一次。'; try { r = SAVED[await savePhoto(shot, `bird-window-${Date.now()}.jpg`)]; } catch { } $('how').textContent = r; };
 
 /* ---------- 聲音：預設開啟，第一次點擊後出聲 ---------- */
 // 手機要到「手指放開」才算一次點擊，所以按下與放開都聽
