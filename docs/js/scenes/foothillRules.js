@@ -1,6 +1,6 @@
 /**
  * 淺山的出沒規則（純資料，共用欄位見 parkRules.js 與 streamRules.js）
- *   months 只在這些月份自然出現   special 'soar' 猛禽盤旋（orbit 為軌道）   after 空中捕蟲回枝後接的動作
+ *   months 只在這些月份自然出現   special 'soar' 猛禽盤旋（orbit 軌道：c 圓心、r 半徑、w 角速度、loops 圈數、far 從多遠的天邊飛來與離開；全程要高過樹冠）   after 空中捕蟲回枝後接的動作
  */
 const canopy = ['canopy', 'canopy', 'mid', 'top'];
 export const FOOTHILL_RULES = {
@@ -28,7 +28,7 @@ export const FOOTHILL_RULES = {
     minivet: { limit: 8, stay: [30, 60], group: [6, 8], gap: [.05, .4], home: ['top', ...canopy], move: [6, 12], near: 2.8, tempo: [.3, 1.2], act: { look: 4, sing: 3, peck: 2, sidestep: 3, sally: .5 } },
     pitta: { limit: 1, stay: [30, 90], group: [1, 1], home: ['litter', 'stage'], ground: ['litter', 'stage'], gait: 'hop', tempo: [.3, 1.4], act: { hop: 6, dab: 3, worm: 2.5, look: 3, sing: 2 }, callFirst: true },
     mountainscops: { limit: 2, stay: [60, 180], group: [1, 1], home: ['mid', 'mid', 'snag', 'low'], tempo: [1, 4], act: { hoot: 6, headturn: 4, freeze: 2, mouse: .7 }, callFirst: true },
-    serpenteagle: { limit: 1, group: [1, 1], special: 'soar', orbit: { c: [1.5, 5.9, -20], r: [3.7, 3.4], w: .8, loops: 3 }, act: { sing: 1 }, home: ['air'] },
-    kite: { limit: 2, group: [1, 2], special: 'soar', twist: true, orbit: { c: [1.3, 5.4, -19], r: [3.6, 3.2], w: .85, loops: 3 }, act: { sing: 1 }, home: ['air'] },
+    serpenteagle: { limit: 1, group: [1, 1], special: 'soar', orbit: { c: [.35, 8.6, -30], r: [3.1, 3.4], w: .8, loops: 3.5, far: [3, 26, -105] }, act: { sing: 1 }, home: ['air'] },
+    kite: { limit: 2, group: [1, 2], special: 'soar', twist: true, orbit: { c: [.35, 7.9, -28], r: [2.8, 3.2], w: .85, loops: 3.5, far: [3, 24, -105] }, act: { sing: 1 }, home: ['air'] },
   },
 };
