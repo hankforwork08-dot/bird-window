@@ -1,7 +1,7 @@
 /**
  * 高山場景：窗外正對冷杉與鐵杉的樹冠層。近處是箭竹、岩石與倒木的小平台，往外是山谷、層層稜線與雲海。
  * 地面取點 terrace 平台草地 / rocky 岩石邊
- * 平台中央有一截積水的樹樁（stumpPool.js），小型鳥會進去洗澡
+ * 大鐵杉旁有一截積水的樹樁（stumpPool.js），小型鳥會進去洗澡
  * 停棲點 top 針葉樹頂 / bough 針葉樹橫枝 / limb 大鐵杉枝條 / snag 枯樹 / shrub 灌叢 / cane 箭竹 / rock 岩石 / log 倒木 / trunk / sill 窗沿
  */
 import * as THREE from 'three';
@@ -48,8 +48,8 @@ export function createHighmtnScene({ low = false } = {}) {
   K.sill(); K.finish([hem, fir, shrub]); add(wood.build(), bark); add(dead.build(), barkMat(R, '#a8a094'));
   add(hem.build(), leafMat(needleTex(R, ['#4d7444', '#3b6038', '#648a50']))); add(fir.build(), leafMat(needleTex(R, ['#3f6a50', '#2f5644', '#54805f']), .012)); add(shrub.build(), leafMat(leafTex(R, { n: 60, len: 26, wid: .5, cols: ['#3f5f36', '#58783f', '#7a4a34'] }), .012)); add(berry.build(), leafMat(leafTex(R, { n: 16, len: 26, flower: { p: .6, col: '#c8402e' } }), .012), false);
 
-  const stump = createStumpPool({ x: .14, z: -5.45, heightAt, low }); group.add(stump.group); blocks.push(stump.block);
-  const fits = { terrace: (x, z) => z > lip(x) + .5, rocky: (x, z) => z > -7 && Math.hypot(x, z + 5.6) < 1.6 }, GP = grounds({ eye: EYE, blocks, fits, height: heightAt, home: v3(.2, heightAt(.2, -4.5), -4.5), near: -4, depth: 3.2, spread: [.9, .42] });
+  const stump = createStumpPool({ x: -2.7, z: -6.15, heightAt, low }); group.add(stump.group); blocks.push(stump.block);
+  const fits = { terrace: (x, z) => z > lip(x) + .5, rocky: (x, z) => z > -7 && Math.hypot(x, z + 5.6) < 1.6 }, GP = grounds({ eye: EYE, blocks, fits, height: heightAt, home: v3(.2, heightAt(.2, -5), -5), near: -4, depth: 3.2, spread: [.9, .42] });
   const grey = new THREE.Color(), P = { id: 'highmtn', group, perches, trunk, pool: stump.pool, ...GP, heightAt: (x, z) => heightAt(x, z) + .01, G, cover, landKinds: ['terrace', 'rocky'], land: .75, fog: 0, fogTo: 0,
     /** 雲霧飄過：能見度降低、色調轉灰白 */
     grade(T) { if (P.fog < .01) return T; const k = P.fog, o = { ...T }; grey.copy(T.fog).lerp(T.hor, .5); for (const n of ['zen', 'hor', 'cloud', 'hill', 'fog']) o[n] = T[n].clone().lerp(grey, k * .75); o.fogN = lerp(T.fogN, 4, k); o.fogF = lerp(T.fogF, 24, k); o.sunI = T.sunI * (1 - k * .55); o.stars = T.stars * (1 - k); return o; },
