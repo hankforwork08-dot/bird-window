@@ -188,6 +188,6 @@ export function createParkScene({ low = false } = {}) {
 
   const amb = new THREE.Color();
   const water = { y: lake.c.y, over: (x, z) => inLake(x, z), gate: () => v3(lake.c.x - lake.rx * .55, lake.c.y, lake.c.z - .6), point() { for (let i = 0; i < 20; i++) { const x = lake.c.x + (.1 + Math.random() * .7) * lake.rx, z = lake.c.z + (Math.random() * 1.2 - .45) * lake.rz; if (inLake(x, z, .84)) return v3(x, lake.c.y, z); } return lake.c.clone(); } };
-  return { id: 'park', group, perches, groundPoint, trunk, water, landKinds: ['ground', 'path'], heightAt: () => G + .015, G,
+  return { id: 'park', shade: { kind: 'broad', cover: .45 }, group, perches, groundPoint, trunk, water, landKinds: ['ground', 'path'], heightAt: () => G + .015, G,
     update(T, time) { wind.value = time; wu.sky.value.copy(T.hor).lerp(T.zen, .45); wu.deep.value.copy(T.hill).multiplyScalar(.55); wu.sunC.value.copy(T.glow); lampL.intensity = T.lamp * 14; bulb.color.setRGB(.75, .75, .7).lerp(amb.setRGB(3, 2.1, 1.1), T.lamp); haloM.opacity = T.lamp * .75; } };
 }

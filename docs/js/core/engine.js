@@ -14,7 +14,7 @@ export class Engine {
     this.scene = new THREE.Scene(); this.scene.fog = new THREE.Fog(0xffffff, 10, 80);
     this.hemi = new THREE.HemisphereLight(); this.sun = new THREE.DirectionalLight(); const s = this.sun.shadow; this.sun.castShadow = true; s.mapSize.setScalar(this.low ? 1024 : 2048);
     Object.assign(s.camera, { left: -11, right: 11, top: 9, bottom: -9, near: 1, far: 50 }); s.bias = -.0006; s.normalBias = .025; s.radius = 3;
-    this.sky = createSky(); this.win = createWindow(); this.scene.add(this.hemi, this.sun, this.sun.target, this.sky.mesh, this.win.group);
+    this.sky = createSky(); this.win = createWindow(this.low); this.scene.add(this.hemi, this.sun, this.sun.target, this.sky.mesh, this.win.group);
     this.time = new TimeSystem(); this.camera = new BirdCamera(r.domElement); this.clock = 0; this.frame = 0; this.systems = [];
     r.shadowMap.autoUpdate = false; this.host = host; this.watch(); this.resize();
   }
@@ -27,7 +27,7 @@ export class Engine {
     this.clock += dt; this.time.update(dt); const T = this.place?.grade ? this.place.grade(this.time.cur) : this.time.cur;
     this.sun.color.copy(T.sunCol); this.sun.intensity = T.sunI; this.sun.target.position.set(0, .5, -6.5); this.sun.position.copy(T.sun).normalize().multiplyScalar(24).add(this.sun.target.position);
     this.hemi.color.copy(T.sky); this.hemi.groundColor.copy(T.gnd); this.hemi.intensity = T.hemi; this.scene.fog.color.copy(T.fog); this.scene.fog.near = T.fogN; this.scene.fog.far = T.fogF; this.renderer.toneMappingExposure = T.expo;
-    this.sky.update(T, this.clock, this.place?.land); this.win.update(T, this.clock); this.place?.update(T, this.clock, dt);
+    this.sky.update(T, this.clock, this.place?.land); this.win.update(T, this.clock, this.place?.shade); this.place?.update(T, this.clock, dt);
     for (const s of this.systems) s.update(dt); this.camera.update(dt);
   }
   render() { this.renderer.shadowMap.needsUpdate = !this.low || this.frame % 2 === 0; this.frame++; this.renderer.render(this.scene, this.camera.cam); }

@@ -101,6 +101,6 @@ export function createCityScene({ low = false } = {}) {
 
   const fits = { plaza: (x, z) => z > -11 && !inLawn(x, z, 1.08) && !inPit(x, z, 1.14) && x > -4.3, sandpit: (x, z) => inPit(x, z, .84), lawn: (x, z) => inLawn(x, z, .92) };
   const GP = grounds({ eye: EYE, blocks, fits, height: heightAt, home: v3(0, G, -6.5), near: -4.2, depth: 5.2, spread: [.9, .42] }), amb = new THREE.Color();
-  return { id: 'city', view: { side: 49 }, group, perches, ...GP, heightAt: (x, z) => heightAt(x, z) + .01, G, cover: [], airFloor: .8, landKinds: ['plaza', 'lawn', 'sandpit'], land: .55, zone: (x, z) => inPit(x, z, .9) ? 'sandpit' : null,
+  return { id: 'city', shade: { kind: 'broad', cover: .1 }, view: { side: 49 }, group, perches, ...GP, heightAt: (x, z) => heightAt(x, z) + .01, G, cover: [], airFloor: .8, landKinds: ['plaza', 'lawn', 'sandpit'], land: .55, zone: (x, z) => inPit(x, z, .9) ? 'sandpit' : null,
     update(T, time) { wind.value = time; for (const m of lit) m.emissiveIntensity = Math.pow(T.lamp, 1.5) * 1.15; for (const l of lamps) l.intensity = T.lamp * 16; bulbM.color.setRGB(.8, .8, .76).lerp(amb.setRGB(3, 2.2, 1.3), T.lamp); haloM.opacity = smooth(.2, 1, T.lamp) * .8; } };
 }

@@ -1,9 +1,10 @@
 /** 窗：牆、木窗框、向外推開的兩扇窗、窗台與小物、窗簾。與場景無關，所有場景共用 */
 import * as THREE from 'three';
 import { seeded } from './util.js';
+import { createShade } from './shade.js';
 export const WIN = { w: 3.3, bottom: .6, top: 2.72, bar: 2.32 };
 
-export function createWindow() {
+export function createWindow(low) {
   const g = new THREE.Group(), R = seeded(5), h = WIN.top - WIN.bottom, cy = (WIN.top + WIN.bottom) / 2;
   const canvas = (w, hh, f) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
   // 木紋
@@ -66,5 +67,6 @@ export function createWindow() {
   });
   const lamp = new THREE.PointLight(0xffc283, 0, 5, 1.6); lamp.position.set(.6, 2.2, 1.5); g.add(lamp);
   g.traverse(o => { if (o !== wall) o.renderOrder = 2; }); // 窗框、窗簾與窗台小物畫在牆之後
-  return { group: g, update(T, time) { wallMat.color.copy(T.wall).multiplyScalar(1.15); lamp.intensity = T.lamp * 1.1; wood.color.setRGB(1 - T.lamp * .42, 1 - T.lamp * .2, 1 - T.lamp * .05); curtains.forEach((c, i) => c.rotation.y = Math.sin(time * .5 + i * 2) * .02); } };
+  const shade = createShade(low), lit = new Set(); g.traverse(o => { if (o.material?.isMeshStandardMaterial && o.material !== cm) lit.add(o.material); }); lit.forEach(shade.apply); // 樹影落在窗簾以外的東西上
+  return { group: g, update(T, time, trees) { shade.update(T, time, trees); wallMat.color.copy(T.wall).multiplyScalar(1.15); lamp.intensity = T.lamp * 1.1; wood.color.setRGB(1 - T.lamp * .42, 1 - T.lamp * .2, 1 - T.lamp * .05); curtains.forEach((c, i) => c.rotation.y = Math.sin(time * .5 + i * 2) * .02); } };
 }
