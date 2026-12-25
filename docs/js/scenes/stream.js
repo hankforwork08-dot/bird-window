@@ -112,7 +112,7 @@ export function createStreamScene({ low = false } = {}) {
   const swimPoint = from => { for (let i = 0; i < 90; i++) { let x, z; if (from) { const a = Math.random() * 6.283, r = .5 + Math.random() * 2; x = from.x + Math.cos(a) * r; z = from.z + Math.sin(a) * r; } else { const k = .2 + Math.random() * .22, c = course.getPointAt(k); x = c.x + (Math.random() - .5) * 1.6; z = c.z + (Math.random() - .5) * 1.6; } if (z < -18 || Math.abs(x) > 1.4 - z * .5 || !deep(x, z) || (from && !deep((x + from.x) / 2, (z + from.z) / 2)) || (i < 60 && !seen(x, WY, z))) continue; return v3(x, WY, z); } return from ? from.clone() : v3(-1.9, WY, -11.4); };
   const swimGate = () => { const c = course.getPointAt(.5); return v3(c.x + (Math.random() - .5), WY, c.z); };
 
-  return { id: 'stream', group, perches, groundPoint, heightAt: (x, z) => heightAt(x, z) + .01, clear, G, cover, landKinds: ['beach', 'shallow', 'mud', 'grass'], water: { y: WY, point: swimPoint, gate: swimGate }, fishAt: from => { for (let i = 0; i < 40; i++) { const p = swimPoint(); if (p.distanceTo(from) < 4.5) return p; } return swimPoint(); },
+  return { id: 'stream', shade: { kind: 'broad', cover: .25 }, group, perches, groundPoint, heightAt: (x, z) => heightAt(x, z) + .01, clear, G, cover, landKinds: ['beach', 'shallow', 'mud', 'grass'], water: { y: WY, point: swimPoint, gate: swimGate }, fishAt: from => { for (let i = 0; i < 40; i++) { const p = swimPoint(); if (p.distanceTo(from) < 4.5) return p; } return swimPoint(); },
     update(T, time) { wind.value = time; flow.update(T);
       for (const m of mists) { m.material.opacity = T.mist * .62; m.visible = T.mist > .02; m.material.color.copy(T.fog).lerp(T.hor, .5); m.position.x = m.userData.x + Math.sin(time * .07 + m.userData.s) * .9; } } };
 }

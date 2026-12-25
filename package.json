@@ -3,7 +3,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "name": "bird-window",
-  "version": "1.6.2",
+  "version": "1.7.0",
   "description": "從窗戶看出去賞鳥（Three.js）",
   "scripts": {
     "assets": "node tools/assets.mjs",

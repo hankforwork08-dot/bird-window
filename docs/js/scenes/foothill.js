@@ -63,5 +63,5 @@ export function createFoothillScene({ low = false } = {}) {
 
   const fits = { litter: (x, z) => pd(x, z) > .5 && pd(x, z) < 2.8, trail: (x, z) => pd(x, z) < .5, stage: (x, z) => z > -9 && z < -4.6 && pd(x, z) < 1.1, edge: (x, z) => bushes.some(b => { const d = Math.hypot(b[0] - x, b[1] - z); return d > b[2] && d < b[2] + .8; }) && z < -4.4 };
   const GP = grounds({ eye: EYE, blocks, fits, height: heightAt, home: v3(-.3, heightAt(-.3, -7), -7), near: -4.2, depth: 7.5, spread: [.9, .42] });
-  return { id: 'foothill', group, perches, trunk, ...GP, heightAt: (x, z) => heightAt(x, z) + .01, G: G0, cover, landKinds: ['litter', 'trail', 'edge', 'stage'], update(T, time) { wind.value = time; mist(T, time, T.mist * .6); } };
+  return { id: 'foothill', shade: { kind: 'broad', cover: .65 }, group, perches, trunk, ...GP, heightAt: (x, z) => heightAt(x, z) + .01, G: G0, cover, landKinds: ['litter', 'trail', 'edge', 'stage'], update(T, time) { wind.value = time; mist(T, time, T.mist * .6); } };
 }
