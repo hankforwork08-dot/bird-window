@@ -17,9 +17,15 @@ export class Splash {
     for (let i = 0; i < 2; i++) { const d = this.dv[this.di = ((this.di || 0) + 1) % this.dv.length], a = Math.random() * 6.28; d.t = 0; d.s = size * (.45 + Math.random() * .4); d.m.position.set(p.x + Math.cos(a) * size * .35, p.y + size * .12, p.z + Math.sin(a) * size * .35); d.v.set(Math.cos(a) * .12, .08 + Math.random() * .1, Math.sin(a) * .12); d.m.visible = true; }
     for (let i = 0; i < 4; i++) { const d = this.gv[this.gi = ((this.gi || 0) + 1) % this.gv.length], a = Math.random() * 6.28, r = .25 + Math.random() * .35; d.y = p.y - .01; d.m.position.set(p.x + Math.cos(a) * size * .3, p.y + .02, p.z + Math.sin(a) * size * .3); d.v.set(Math.cos(a) * r, .5 + Math.random() * .6, Math.sin(a) * r); d.m.visible = true; }
   }
+  /** 小鳥洗澡潑起的細水珠：大小與高度跟著鳥的體型走，up 為從身上甩出來的高度 */
+  spray(p, y, size, n = 3, up = 0) {
+    if (!this.sv) { const g = new THREE.SphereGeometry(.0042, 6, 5), m = new THREE.MeshBasicMaterial({ color: 0xeaf5f8, transparent: true, opacity: .8 }); this.sv = Array.from({ length: 48 }, () => { const o = new THREE.Mesh(g, m); o.visible = false; o.renderOrder = 3; this.group.add(o); return { m: o, y: 0, v: new THREE.Vector3() }; }); }
+    for (let i = 0; i < n; i++) { const d = this.sv[this.si = ((this.si || 0) + 1) % this.sv.length], a = Math.random() * 6.28, r = .12 + Math.random() * .3; d.y = up ? p.y - .02 : y; d.m.position.set(p.x + Math.cos(a) * size * .3, (up ? p.y + up : y) + .006, p.z + Math.sin(a) * size * .3); d.m.scale.setScalar(.6 + Math.random() * .8); d.v.set(Math.cos(a) * r, (up ? .25 : .55) + Math.random() * .55, Math.sin(a) * r); d.m.visible = true; }
+  }
   update(dt, light = 1) {
     for (const d of this.dv || []) if (d.m.visible) { d.t += dt; const k = d.t / 1.3; if (k >= 1) { d.m.visible = false; continue; } d.m.position.addScaledVector(d.v, dt * (1 - k)); d.m.scale.setScalar(d.s * (.5 + k * 1.3)); d.m.material.opacity = .34 * (1 - k) * Math.min(1, k * 8); d.m.material.color.setRGB(.78, .62, .4).multiplyScalar(.35 + .65 * light); }
     for (const d of this.gv || []) if (d.m.visible) { d.v.y -= 6 * dt; d.m.position.addScaledVector(d.v, dt); if (d.m.position.y < d.y) d.m.visible = false; }
+    for (const d of this.sv || []) if (d.m.visible) { d.v.y -= 5 * dt; d.m.position.addScaledVector(d.v, dt); if (d.m.position.y < d.y) d.m.visible = false; }
     for (const l of this.lv || []) if (l.m.visible) { l.t += dt; if (l.m.position.y > l.y || l.v.y > 0) { l.v.y -= 2.6 * dt; l.m.position.addScaledVector(l.v, dt); l.m.rotation.set(l.t * 5, l.t * 4, l.t * 3); } else l.m.rotation.set(-1.5, 0, l.t * .01); if (l.t > 4) l.m.visible = false; }
     for (const r of this.rings) if (r.m.visible) { r.t += dt; const k = r.t / 1.7; if (k >= 1) r.m.visible = false; r.m.scale.setScalar(r.s * (.2 + k * 1.5)); r.m.material.opacity = r.o * (1 - k) * light; }
     for (const d of this.drops) if (d.m.visible) { d.t += dt; d.v.y -= 6.5 * dt; d.m.position.addScaledVector(d.v, dt); if (d.m.position.y < d.y) d.m.visible = false; }

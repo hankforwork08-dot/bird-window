@@ -1,6 +1,7 @@
 /**
  * 高山的出沒規則（純資料，共用欄位見 parkRules.js 與 streamRules.js）
  *   wave  鳥浪：ids 各鳥種一次來幾隻、min 至少幾種才成浪、stay 停留、every 相隔、first 進場後第一次
+ *   bath  樹樁水池洗澡（流程見 core/bath.js）：birds 會洗的小型鳥、group 一次幾隻、every 相隔、first 進場後第一次
  *   mobPerches  圍攻鵂鶹時小鳥聚集的位置   headDown 頭下腳上爬樹幹   fog 雲霧飄過（帶一點雪）
  */
 const tips = ['bough', 'bough', 'limb', 'top'];
@@ -8,6 +9,7 @@ export const HIGHMTN_RULES = {
   tick: 10, maxSpecies: 5, scatterPause: 4, scatterText: '太熱鬧了，全都飛進霧林裡！', fogText: '雲霧飄過來了，還夾著細雪。',
   fog: { every: [130, 210], last: [30, 45], boost: {}, call: [] },
   wave: { ids: { blackthroatedtit: [6, 8], yuhina: [5, 8], coaltit: [3, 5], flamecrest: [3, 4], barwing: [2, 3] }, min: 3, stay: [26, 36], every: [90, 150], first: [45, 80] },
+  bath: { birds: ['blackthroatedtit', 'greenbackedtit', 'yellowtit', 'coaltit', 'yuhina', 'sibia', 'barwing', 'laughingthrush', 'flamecrest', 'rosefinch', 'wren', 'niltava'], group: [1, 3], every: [14, 28], first: [8, 16] },
   mobPerches: ['snag', 'limb', 'bough', 'top', 'shrub'],
   weights: {
     清晨: { yuhina: 15, sibia: 12, blackthroatedtit: 12, greenbackedtit: 10, laughingthrush: 12, barwing: 8, flamecrest: 8, coaltit: 8, nuthatch: 6, rosefinch: 6, wren: 6, owlet: 5 },

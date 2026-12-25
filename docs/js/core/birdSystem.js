@@ -7,6 +7,7 @@ import { Bird, overWater } from './bird.js';
 import { Splash } from './splash.js';
 import { ACTIONS } from './behaviors.js';
 import { EVENTS } from './events.js';
+import { BATH } from './bath.js';
 import { rand, randInt, pick, weighted } from './util.js';
 const V = THREE.Vector3, VISIT = /predator|fisher|soar/; // 過境的猛禽不算進同時種類數
 
@@ -18,7 +19,7 @@ export class BirdSystem {
   }
   /** 換場景時收場／再開場：從完全沒有鳥開始，照正常的生成間隔一批一批來 */
   stop() { this.active = false; this.queue.length = 0; for (const b of this.birds) { b.release(); this.engine.scene.remove(b.obj); } this.birds = []; this.hawk = this.osprey = this.wave = this.mobbed = null; if (this.foggy) this.clearFog(); }
-  resume() { this.active = true; this.pause = 0; this.tick = this.rules.tick; this.guard = this.quiet = 0; this.waveIn = undefined; }
+  resume() { this.active = true; this.pause = 0; this.tick = this.rules.tick; this.guard = this.quiet = 0; this.waveIn = this.bathIn = undefined; }
   get period() { return this.engine.time.period; }
   count(id) { return this.birds.filter(b => b.id === id && !b.leaving).length; }
   species() { return new Set(this.birds.filter(b => !b.leaving && !VISIT.test(b.rule.special)).map(b => b.id)); }
@@ -28,7 +29,7 @@ export class BirdSystem {
   freePerch(homes, near, dist = 2.4, size = 0, rule = {}) {
     const bigs = rule.avoid || rule.shy ? this.birds.filter(b => b.rule.big && !b.leaving) : [], calm = p => !bigs.some(b => b.here.distanceTo(p) < 2.2);
     for (const h of [pick(homes), ...homes]) {
-      if (this.place.landKinds.includes(h)) { const k = h === 'path' ? 'ground' : h, sp = rule.space || .3; let q; for (let i = 0; i < 9; i++) { q = near && rand() < .8 ? this.place.groundPoint(k, near, 1.5) : this.place.groundPoint(h); if (calm(q) && !this.birds.some(b => !b.leaving && b.here.distanceTo(q) < sp)) break; } return { pos: q, kind: h }; }
+      if (this.place.landKinds.includes(h)) { const k = h === 'path' ? 'ground' : h, sp = rule.space || .3; let q; for (let i = 0; i < 9; i++) { q = near && rand() < .8 ? this.place.groundPoint(k, near, 1.5) : this.place.groundPoint(h); if (near && q.y > this.place.heightAt(q.x, q.z) + .1) q = this.place.groundPoint(h); /* 同伴停在高處、底下沒有這種地面時，改到別處落地，不停在半空 */ if (calm(q) && !this.birds.some(b => !b.leaving && b.here.distanceTo(q) < sp)) break; } return { pos: q, kind: h }; }
       if (h === 'water') { let q; for (let i = 0; i < 9; i++) { q = this.place.water.point(near && rand() < .9 ? near : null); if (calm(q) && !this.birds.some(b => !b.leaving && b.here.distanceTo(q) < .6)) break; } return { pos: q, kind: h }; }
       let c = this.perches.filter(p => !p.bird && this.match(p, h) && calm(p.pos)); if (size > .3) c = c.filter(p => !this.perches.some(q => q !== p && q.bird && q.pos.distanceTo(p.pos) < size * .55));
       if (near) { const n = c.filter(p => p.pos.distanceTo(near) < dist); if (n.length) c = n; } if (c.length) return pick(c);
@@ -173,7 +174,7 @@ export class BirdSystem {
   update(dt) {
     this.splash.update(dt, Math.min(1, this.engine.time.cur.hemi)); 
     for (const q of [...this.queue]) if ((q.t -= dt) <= 0) { this.queue.splice(this.queue.indexOf(q), 1); q.f(); }
-    this.updateFog(dt); this.updateWave(dt); this.quiet = Math.max(0, (this.quiet || 0) - dt);
+    this.updateFog(dt); this.updateWave(dt); this.updateBath(dt); this.quiet = Math.max(0, (this.quiet || 0) - dt);
     this.guard = Math.max(0, (this.guard || 0) - dt); // 使用者點名後的一小段時間不觸發驚飛或老鷹
     if (this.pause > 0) this.pause -= dt; else if ((this.tick -= dt) <= 0) {
       this.tick = this.rules.tick;
@@ -192,4 +193,4 @@ export class BirdSystem {
   /** 目前畫面裡看得見的鳥，依離畫面中心近遠排序 */
   inView(cam) { const v = new V(), out = []; for (const b of this.birds) { b.center(v); const d = v.distanceTo(cam.position); v.project(cam); if (v.z > 1 || Math.abs(v.x) > .96 || Math.abs(v.y) > .96) continue; const size = b.size / (2 * d * Math.tan(cam.fov * Math.PI / 360)); out.push({ b, size, off: Math.hypot(v.x, v.y) }); } return out.sort((a, b) => a.off - b.off); }
 }
-Object.assign(BirdSystem.prototype, EVENTS);
+Object.assign(BirdSystem.prototype, EVENTS, BATH);
