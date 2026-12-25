@@ -7,19 +7,24 @@ import * as THREE from 'three';
 import { Bird } from './bird.js';
 import { rand, randInt, pick } from './util.js';
 const V = THREE.Vector3, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), shuffle = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+/** 猛禽飛近、飛遠各花幾秒 */
+const IN = 7, OUT = 8;
 
 export const EVENTS = {
   /* ---------- 猛禽盤旋：進場 → 繞幾圈鳴叫 → 離開。小鳥不驚飛，只安靜一下 ---------- */
   soar(id, r) {
     const have = this.birds.filter(b => b.id === id); if (have.length) return have[0]; const n = randInt(...r.group), s = pick([-1, 1]), O = r.orbit; let first;
-    for (let i = 0; i < n; i++) { const b = new Bird(id, r, this.place); b.sys = this; this.birds.push(b); this.engine.scene.add(b.obj); b.flying = true; b.flight = { to: b.pos }; b.p.wing = 1; b.pos.set(s * 30, 13, -50); b.orb = { t: -i * 1.6, s, y: i * .9, r: 1 - i * .18, call: 0, end: 4.5 + O.loops * 6.283 / O.w }; b.update = dt => this.flySoar(b, O, dt); first ||= b; }
+    for (let i = 0; i < n; i++) { const b = new Bird(id, r, this.place); b.sys = this; this.birds.push(b); this.engine.scene.add(b.obj); b.flying = true; b.flight = { to: b.pos }; b.p.wing = 1; b.pos.set(O.far[0] * s, O.far[1] + i * .9, O.far[2]); b.orb = { t: -i * 1.6, s, y: i * .9, r: 1 - i * .18, call: 0, end: IN + O.loops * 6.283 / O.w }; b.update = dt => this.flySoar(b, O, dt); first ||= b; }
     this.later(3.5, () => this.hush()); this.on('soar', first.info.zh); return first;
   },
   flySoar(b, O, dt) {
-    const o = b.orb, g = b.p; o.t += dt; b.age += dt; const t = Math.max(0, o.t), T1 = 4.5, circ = k => new V(O.c[0] + Math.cos(k * O.w * o.s + (o.s > 0 ? 0 : 3.14)) * O.r[0] * o.r, O.c[1] + o.y + Math.sin(k * .5) * .35, O.c[2] + Math.sin(k * O.w * o.s + (o.s > 0 ? 0 : 3.14)) * O.r[1] * o.r), from = new V(o.s * 30, 13, -50), q = new V();
-    if (t < T1) q.copy(from).lerp(circ(0), 1 - (1 - t / T1) ** 1.7); else if (t < o.end) q.copy(circ(t - T1)); else { const k = (t - o.end) / 6; q.copy(circ(o.end - T1)).lerp(new V(-o.s * 32, 15, -52), k * k * .5 + k * .5); if (k >= 1) b.gone = true; }
+    const o = b.orb, g = b.p, dir = o.s > 0 ? 0 : Math.PI, q = new V(); o.t += dt; b.age += dt; const t = Math.max(0, o.t);
+    const circ = k => { const a = k * O.w * o.s + dir; return new V(O.c[0] + Math.cos(a) * O.r[0] * o.r, O.c[1] + o.y + Math.sin(k * .5) * .35, O.c[2] + Math.sin(a) * O.r[1] * o.r); };
+    // 從天邊的小點飛近、離開時再變回小點，不從兩側的樹後面進出；接上圓圈的地方順著切線，速度才不會頓一下
+    const glide = (k, near, k0, sec, side) => { const e = .01, lead = circ(k0 + e).sub(circ(k0 - e)).multiplyScalar(sec / 3 / (2 * e)), P = circ(k0), F = new V(O.far[0] * side, O.far[1] + o.y, O.far[2]); return new THREE.CubicBezierCurve3(F, F.clone().lerp(P, .4), near < 0 ? P.clone().sub(lead) : P.clone().add(lead), P).getPoint(k, q); };
+    if (t < IN) glide(t / IN, -1, 0, IN, o.s); else if (t < o.end) q.copy(circ(t - IN)); else { const k = (t - o.end) / OUT; glide(Math.max(0, 1 - k), 1, o.end - IN, OUT, -o.s); if (k >= 1) b.gone = true; }
     const v = q.clone().sub(b.pos), turn = v.lengthSq() > 1e-8 ? wrap(Math.atan2(v.x, v.z) - b.yaw) : 0; b.yaw += turn * Math.min(1, dt * 5); b.pos.copy(q);
-    const on = t > T1 && t < o.end, flap = !on || Math.sin(t * .8) > .86; g.wing = 1; g.fold = 0; g.flap = flap ? Math.sin(t * 13) * .5 + .15 : .2 + Math.sin(t * 1.7) * .03; g.pitch = .06; g.roll += ((on ? -.38 * o.s : 0) - g.roll) * Math.min(1, dt * 2); g.legL = g.legR = 1.4; g.tailFan = 1.7; g.tailYaw = b.rule.twist ? Math.sin(t * 1.9) * .35 : 0; g.lean = .85; g.headPitch = .25; g.headYaw = Math.sin(t * .8) * .3; g.bill = b.env ? b.env() : 0;
+    const on = t > IN && t < o.end, flap = Math.sin(t * .8) > .86; g.wing = 1; g.fold = 0; g.flap = flap ? Math.sin(t * 13) * .5 + .15 : .2 + Math.sin(t * 1.7) * .03; g.pitch = .06; g.roll += ((on ? -.38 * o.s : 0) - g.roll) * Math.min(1, dt * 2); g.legL = g.legR = 1.4; g.tailFan = 1.7; g.tailYaw = b.rule.twist ? Math.sin(t * 1.9) * .35 : 0; g.lean = .85; g.headPitch = .25; g.headYaw = Math.sin(t * .8) * .3; g.bill = b.env ? b.env() : 0;
     if (t > 2.5 && t < o.end && (o.call -= dt) <= 0) { o.call = rand(4.5, 6.5); this.voice?.call(b); } b.apply();
   },
   /** 全場暫時安靜：停下手邊的事，定住不動幾秒 */
