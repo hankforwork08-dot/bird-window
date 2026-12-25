@@ -20,10 +20,10 @@ button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:p
 #load{position:fixed;inset:0;z-index:9;display:grid;place-content:center;text-align:center;background:var(--deep);transition:opacity .4s}#load.done{opacity:0;pointer-events:none}#load h1{margin:0 0 6px;font-size:40px;line-height:1.1}#load p{margin:0}
 @media(prefers-reduced-motion:reduce){#tip,#load{transition:none}#flash.go{animation:none}}
 
-/* 上方：場景一列、工具一列，下面是畫面裡有誰。外框不擋手指，只有按鈕能按 */
-#top{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:var(--edge);right:var(--edger);display:grid;grid-template:"place tools" "who who"/minmax(0,max-content) max-content;justify-content:space-between;align-items:start;gap:6px 10px;pointer-events:none}#top>*{pointer-events:auto}
+/* 上方：場景一列、工具一列，下面是畫面裡有誰。場景欄用 1fr，鳥名再長也不會把工具欄撐寬。外框不擋手指，只有按鈕能按 */
+#top{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:var(--edge);right:var(--edger);display:grid;grid-template:"place tools" "who who"/minmax(0,1fr) max-content;align-items:start;gap:6px 10px;pointer-events:none}#top>*{pointer-events:auto}
 #place,#tools,#who,#dock{background:var(--bar);border-radius:13px;text-shadow:0 0 3px rgba(0,0,0,.75),0 1px 2px rgba(0,0,0,.6)}
-#place{grid-area:place;display:flex;padding:2px;overflow-x:auto;scrollbar-width:none;position:relative}#place::-webkit-scrollbar{display:none}
+#place{grid-area:place;justify-self:start;max-width:100%;display:flex;padding:2px;overflow-x:auto;scrollbar-width:none;position:relative}#place::-webkit-scrollbar{display:none}
 #tools{grid-area:tools;display:flex;padding:2px}
 #place button,#tools button,#tools a{display:flex;flex:none;align-items:center;justify-content:center;min-height:40px;padding:0 12px;border-radius:11px;color:inherit;font-size:16px;text-decoration:none;white-space:nowrap}
 #tools>*:hover,#place button:hover:not([aria-pressed=true]),#dock button:hover:not([aria-pressed=true]):not(#shoot){background:rgba(255,255,255,.14)}
@@ -37,7 +37,7 @@ button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:p
 /* 手機橫式：字和間距收小，場景和工具才能並排成一列 */
 @media(max-width:1000px){#top{gap:5px 6px}#place button,#tools button,#tools a{min-height:36px;padding:0 6px;font-size:14px}#dock button{min-height:38px;font-size:15px;padding:0 9px}#who{font-size:14px;padding:2px 10px}}
 /* 手機直式：工具一列、場景一列，都撐滿寬度 */
-@media(max-width:600px){#top{gap:5px;grid-template:"tools" "place" "who"/minmax(0,1fr)}#place button,#tools button,#tools a{flex:1 0 auto;padding:0 3px}#dock{width:calc(100vw - 20px);padding:2px 4px;gap:0}#times{flex:5 1 auto}#dock button{flex:1 1 auto;padding:0 2px;font-size:14px}#dock #shoot{width:36px;height:36px;margin:0 6px}.sheet{bottom:14px}}
+@media(max-width:600px){#top{gap:5px;grid-template:"tools" "place" "who"/minmax(0,1fr)}#place{justify-self:stretch}#place button,#tools button,#tools a{flex:1 0 auto;padding:0 3px}#dock{width:calc(100vw - 20px);padding:2px 4px;gap:0}#times{flex:5 1 auto}#dock button{flex:1 1 auto;padding:0 2px;font-size:14px}#dock #shoot{width:36px;height:36px;margin:0 6px}.sheet{bottom:14px}}
 @media(max-height:480px) and (min-width:601px){.sheet{bottom:10px;top:10px}}
 .sheet{margin-right:env(safe-area-inset-right);margin-top:env(safe-area-inset-top);margin-bottom:env(safe-area-inset-bottom)}
 /* 全螢幕閒置：介面淡出，只留窗與景色 */
