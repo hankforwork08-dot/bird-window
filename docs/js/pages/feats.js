@@ -1,5 +1,5 @@
 /** 成就頁：每個成就要看哪些鳥做什麼、去哪裡看。內容全部來自 feats/list.js 與各場景的出沒規則 */
-import { el, bar, gotMark } from '../ui/dom.js';
+import { el, bar, gotMark, stamp } from '../ui/dom.js';
 import { setThumb } from '../ui/thumbs.js';
 import { birdById } from '../birds/registry.js';
 import { SCENES, scenesOf } from '../scenes/index.js';
@@ -22,6 +22,6 @@ function rows(f) {
 }
 export function featsPage(page) {
   document.title = '成就｜賞鳥窗戶'; const list = el('div', 'feats');
-  for (const f of FEATS) { const d = isDone(f); list.append(el('section', d ? 'feat done' : 'feat', el('header', '', el('h2', '', f.name), el('span', '', d ? '達成' : `${progress(f)} / ${need(f)}`)), el('p', '', f.text), el('ul', '', ...rows(f)))); }
+  for (const f of FEATS) { const d = isDone(f); list.append(el('section', d ? 'feat done' : 'feat', el('header', '', el('h2', '', f.name), d ? null : el('span', '', `${progress(f)} / ${need(f)}`)), d ? stamp() : null, el('p', '', f.text), el('ul', '', ...rows(f)))); }
   page.append(bar('成就', '#/', '回到窗邊', el('span', '', `達成 ${FEATS.filter(isDone).length} / ${FEATS.length}`)), el('div', 'wrap', el('p', 'hint', '看到鳥在做這些事，就拍張照。早一點、晚一點按快門都算，不用急。'), list));
 }

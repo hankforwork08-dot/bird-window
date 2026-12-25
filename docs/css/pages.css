@@ -38,8 +38,11 @@
 
 /* ---- 成就 ---- */
 .feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
-.feat{padding:14px 16px 12px;border-radius:16px;background:#fffaec}.feat.done{background:#dfe8cf}
-.feat header{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.feat h2{font-size:22px}.feat header span{flex:none;font-size:15px;color:#55645a}.feat.done header span{color:#a8451f;font-weight:700}
-.feat p{margin:4px 0 8px;line-height:1.6;text-wrap:pretty}.feat ul{margin:0;padding:0;list-style:none}
+.feat{position:relative;padding:14px 16px 12px;border-radius:16px;background:#fffaec}.feat.done{background:#dfe8cf}
+.feat header{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.feat h2{font-size:22px}.feat header span{flex:none;font-size:15px;color:#55645a}
+.feat p{margin:4px 0 8px;line-height:1.6;text-wrap:pretty}
+/* 完成的印章：斜蓋在右上角，稍微蓋出卡片外；文字往左讓開才讀得到 */
+.stamp{position:absolute;right:-4px;top:8px;width:184px;transform:rotate(12deg);color:#cf2318;opacity:.9;mix-blend-mode:multiply;pointer-events:none}.stamp text{font:800 46px "Avenir Next Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif}
+.feat.done h2,.feat.done p{padding-right:172px}.feat.done p{min-height:52px}.feat ul{margin:0;padding:0;list-style:none}
 .feat li{position:relative;display:flex;align-items:center;gap:12px;padding:6px 34px 6px 0;border-top:1px solid rgba(34,48,42,.14)}.feat li img,.feat .blank{flex:none;width:72px;height:55px}.feat .blank{display:grid;place-items:center;font-size:26px;color:#7b877e}
 .feat li b,.feat li div span{display:block;line-height:1.4}.feat li b{font-size:17px}.feat li div span{font-size:14px;color:#55645a}.feat .got{right:2px;top:50%;margin-top:-12px}
