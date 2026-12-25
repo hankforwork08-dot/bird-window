@@ -26,7 +26,7 @@ cd docs && python3 -m http.server 8000
 | `docs/js/birds/looks.js`、`looks2.js` | 每種鳥的 3D 外觀參數 |
 | `docs/js/audio/manifest.js` | 叫聲檔名、錄音者、出處、授權 |
 | `docs/js/scenes/` | 場景（`場景.js`）與出沒規則（`場景Rules.js`） |
-| `docs/js/core/` | 引擎、相機、天空、窗戶、鳥的動作 |
+| `docs/js/core/` | 引擎、相機、天空、窗戶、樹影、鳥的動作 |
 | `docs/js/guide/`、`docs/js/pages/` | 圖鑑、授權頁 |
 | `tools/` | 開發工具，不會被網站載入 |
 
@@ -36,7 +36,7 @@ cd docs && python3 -m http.server 8000
 
 ## 新增場景
 
-在 `docs/js/scenes/` 寫好 `create` 與 `rules` 兩個檔，再到 `scenes/index.js` 加一列。場景蓋得比較窄時，在回傳的物件加 `view: { side, up, down }`（角度），視角就不會轉到沒蓋的地方。
+在 `docs/js/scenes/` 寫好 `create` 與 `rules` 兩個檔，再到 `scenes/index.js` 加一列。場景蓋得比較窄時，在回傳的物件加 `view: { side, up, down }`（角度），視角就不會轉到沒蓋的地方。窗外有樹的場景加 `shade: { kind, cover }`（闊葉 `broad`／針葉 `needle`，多寡 0–1），窗沿就會有樹影。
 
 ## 每次修改後，發佈前
 

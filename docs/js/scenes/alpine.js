@@ -74,7 +74,7 @@ export function createAlpineScene({ low = false } = {}) {
   const fits = { litter: (x, z) => pd(x, z) > .5 && pd(x, z) < 3.2, trail: (x, z) => pd(x, z) < .5, stage: (x, z) => z > -9.4 && z < -5 && pd(x, z) < .95, moss: (x, z) => pd(x, z) > .3 && near(x, z) };
   const G = grounds({ eye: EYE, blocks, fits, height: heightAt, home: v3(-.3, heightAt(-.3, -7), -7), near: -4.2, depth: 8, spread: [.9, .42] });
   const out = {}, tint = new THREE.Color(0xb4c8b0), grey = new THREE.Color(), tmp = new THREE.Color();
-  const P = { id: 'alpine', group, perches, ...G, heightAt: (x, z) => heightAt(x, z) + .01, G: G0, cover, landKinds: ['litter', 'trail', 'moss', 'stage'], land: 1, fog: .0, fogTo: 0,
+  const P = { id: 'alpine', shade: { kind: 'needle', cover: .6 }, group, perches, ...G, heightAt: (x, z) => heightAt(x, z) + .01, G: G0, cover, landKinds: ['litter', 'trail', 'moss', 'stage'], land: 1, fog: .0, fogTo: 0,
     /** 林下光線：把時段光色壓暗、偏綠，並依濃霧拉近能見度 */
     grade(T) { for (const k in T) if (T[k]?.isColor) (out[k] ||= new THREE.Color()).copy(T[k]); else out[k] = T[k]; const f = P.fog, m = T.mist; out.sunI = T.sunI * lerp(.62, .12, f); out.hemi = T.hemi * lerp(1.12, 1.3, f); out.sky.multiply(tint); grey.copy(T.fog).lerp(tmp.setRGB(.62, .68, .68).multiplyScalar(lerp(.2, 1, 1 - T.stars)), .55); out.fog.copy(grey); out.fogN = lerp(lerp(7, 5, m), 3, f); out.fogF = lerp(lerp(46, 38, m), 25, f); out.hor.lerp(grey, .55 + .4 * f); out.zen.lerp(grey, .45 + .5 * f); out.hill.lerp(grey, .8); out.cloud.lerp(grey, .7); return out; },
     update(T, time, dt = .016) { wind.value = time; P.fog += (P.fogTo - P.fog) * (1 - Math.exp(-dt * .38)); const f = Math.max(P.fog, T.mist * .42);
