@@ -139,3 +139,14 @@ Object.assign(LOOKS, {
 
 /** 戴菊的臉：白眼圈、黑髭、黑邊夾著一團火 */
 function flameHead(fire) { return (x, y, z) => { let c = hex(0xf6f3ec); c = mix(c, hex(0x8a948c), ss(.1, .4, -z)); c = mix(c, hex(0x141417), spot(z, y, .52, .1, .3, .22) * .9); c = mix(c, hex(0x141417), ss(.44, .5, y)); c = mix(c, hex(fire), (1 - ss(.24, .34, x)) * ss(.55, .66, y)); return mix(c, hex(0x141417), (1 - ss(.04, .08, Math.abs(y + .34))) * ss(.2, .4, z) * ss(.15, .3, x)); }; }
+
+/**
+ * 小型鳥（麻雀大小以下）縮短脖子：數字是頸長倍率，讓側面看得到的脖子剛好剩一半。
+ * 只列在這裡的鳥會變，其他鳥的 neckK 沒有值，算出來和原本完全一樣。
+ */
+const SHORT_NECK = {
+  flowerpecker: .75, cupwing: .69, flamecrest: .76, blackthroatedtit: .76, wren: .69, whiteeye: .73, munia: .73, coaltit: .725,
+  collaredrobin: .71, rufousbabbler: .7, swift: .79, yellowprinia: .71, shortwing: .715, pacificswallow: .74, fulvetta: .7, forktail: .71,
+  duskyfulvetta: .7, greenbackedtit: .72, yuhina: .7, yellowtit: .72, nuthatch: .73, sparrow: .715, plumbeous: .7, plainprinia: .705,
+};
+for (const id in SHORT_NECK) LOOKS[id].neckK = SHORT_NECK[id];
