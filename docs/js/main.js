@@ -16,6 +16,8 @@ import { fillScreen } from './ui/screen.js';
 import { setupPwa } from './ui/pwa.js';
 import { guidePage } from './guide/guide.js';
 import { creditsPage } from './pages/credits.js';
+import { featsPage } from './pages/feats.js';
+import { FeatTracker } from './feats/tracker.js';
 
 
 fillScreen();
@@ -23,6 +25,7 @@ const engine = new Engine($('stage')), voice = new Voice(engine.camera, engine.t
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 $('place').append(...Object.entries(SCENES).map(([id, s]) => { const b = btn('', s.name); b.dataset.s = id; return b; }));
 let scene, birds;
+const feats = new FeatTracker(won);
 /** 螢幕太窄、場景列要左右滑時，把目前的場景捲到看得到的地方 */
 const showPlace = () => { const r = $('place'), b = r.querySelector('[aria-pressed=true]'); if (b) r.scrollLeft = b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2; };
 addEventListener('resize', showPlace);
@@ -31,7 +34,7 @@ const periodsOf = id => PERIODS.filter(p => scene.rules.weights[p][id]);
 const monthsOf = id => { const m = scene.rules.birds[id].months; return m ? `${m[0]}–${m.at(-1)}月，` : ''; };
 function enter(id) {
   birds?.stop(); voice.clear(); engine.camera.follow = null; scene = SCENES[id]; if (!scene.birds) { scene.place = scene.create({ low: engine.low }); scene.birds = new BirdSystem(engine, scene.place, scene.rules); scene.birds.voice = voice; scene.birds.on = event; }
-  birds = scene.birds; engine.setPlace(scene.place); engine.systems = [birds, voice]; birds.resume(); ambience.set(id, engine.time.period); if (LOCAL) window.birdWindow = { engine, birds, voice, ambience, scene: id }; // 只在自己電腦上開發時，方便在主控台檢視
+  birds = scene.birds; engine.setPlace(scene.place); engine.systems = [birds, voice, feats]; feats.birds = birds; birds.resume(); ambience.set(id, engine.time.period); if (LOCAL) window.birdWindow = { engine, birds, voice, ambience, feats, scene: id }; // 只在自己電腦上開發時，方便在主控台檢視
   document.querySelectorAll('#place button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === id)); showPlace(); $('ptitle').textContent = scene.name + '的鳥'; buildList();
 }
 
@@ -74,11 +77,16 @@ document.querySelectorAll('.x').forEach(x => x.onclick = closeAll); addEventList
 let shot = null, url; const HOW = IOS ? '按「儲存照片」，再選「儲存影像」，就會存進相簿。' : '';
 $('shoot').append(camera());
 $('shoot').onclick = async () => {
-  const p = await takePhoto(engine, birds); $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
+  const at = feats.clock, p = await takePhoto(engine, birds); $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
   shot = p.blob; if (url) URL.revokeObjectURL(url); $('pic').src = url = URL.createObjectURL(p.blob);
   $('cap').textContent = p.birds.length ? p.birds.map(b => b.info.zh + (b.n > 1 ? ` ×${b.n}` : '')).join('、') : '這張沒有拍到鳥';
-  const f = p.birds.filter(b => b.fresh).map(b => b.info.zh); $('new').textContent = f.length ? `第一次拍到：${f.join('、')}` : ''; p.birds.forEach(b => lock(b.info.id)); count(); $('panel').hidden = true; $('photo').hidden = false; $('how').textContent = HOW;
+  const f = p.birds.filter(b => b.fresh).map(b => b.info.zh); $('feat').textContent = ''; $('new').textContent = f.length ? `第一次拍到：${f.join('、')}` : ''; p.birds.forEach(b => lock(b.info.id)); count(); $('panel').hidden = true; $('photo').hidden = false; $('how').textContent = HOW; feats.shoot(p.each, at); /* 要等照片視窗打開，說明才會寫在照片下面 */
 };
+/** 拍到成就要的動作：照片還開著就寫在照片下面，已經關掉就用提示 */
+function won({ f, bird, does, done }) {
+  const left = f.parts?.find(t => t.bird !== bird), name = id => BIRDS.find(b => b.id === id).zh, s = done ? `達成成就「${f.name}」！` : `「${f.name}」：拍到${name(bird)}${does}了，還差${left ? name(left.bird) + left.does : '另一種小鳥'}。`;
+  if ($('photo').hidden) tip(s, 6000); else $('feat').textContent += ($('feat').textContent ? '\n' : '') + s;
+}
 const SAVED = { shared: '完成了。剛才選「儲存影像」的話，照片就在相簿裡。', cancel: HOW, download: IOS ? '已下載到「檔案」。' : ANDROID ? '已下載，通常在相簿的「Download」裡。' : '已下載。', none: '請長按上面的照片，再選儲存。' };
 $('save').onclick = async () => { let r = '沒有存成，再試一次。'; try { r = SAVED[await savePhoto(shot, `bird-window-${Date.now()}.jpg`)]; } catch { } $('how').textContent = r; };
 
@@ -95,7 +103,7 @@ document.querySelectorAll('#place button').forEach(b => b.onclick = () => { if (
 const paging = () => document.body.classList.contains('paging');
 enter('park'); showTime(); engine.start(); window.birdWindowReady = true; $('load').classList.add('done');
 setupImmersive({ tip, stage: engine.renderer.domElement, busy: () => paging() || !$('panel').hidden || !$('photo').hidden || !$('install').hidden }); setupPwa({ tip, closeAll });
-startRouter({ guide: guidePage(voice), credits: creditsPage }, {
+startRouter({ guide: guidePage(voice), feats: featsPage, credits: creditsPage }, {
   onOpen() { closeAll(); voice.clear(); voice.hold(true); engine.pause(true); },
   onClose() { voice.hold(false); engine.pause(false); buildList(); engine.resize(); },
 });

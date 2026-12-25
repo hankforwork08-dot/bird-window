@@ -14,5 +14,10 @@ const CAMERA = 'M9 4 7.4 6.2H4.5A2.5 2.5 0 0 0 2 8.7v8.8A2.5 2.5 0 0 0 4.5 20h15
 export const camera = () => icon('0 0 24 24', CAMERA, true);
 /** 「拍過」的標記：紅色相機 */
 export const gotMark = () => { const s = el('span', 'got', camera()); s.setAttribute('role', 'img'); s.setAttribute('aria-label', '拍過'); return s; };
+/** 完成的成就蓋上的紅印章：雙框、大字。字寬用 textLength 固定，每種裝置的字型不同也一樣大 */
+export const stamp = () => {
+  const make = (tag, o, ...kids) => { const e = document.createElementNS(NS, tag); for (const k in o) e.setAttribute(k, o[k]); e.append(...kids); return e; }, box = (i, w, r) => make('rect', { x: i, y: i, width: 220 - i * 2, height: 72 - i * 2, rx: r, fill: 'none', stroke: 'currentColor', 'stroke-width': w });
+  return make('svg', { viewBox: '0 0 220 72', class: 'stamp', role: 'img', 'aria-label': '達成' }, box(3, 5, 9), box(10, 1.8, 4), make('text', { x: 110, y: 51, 'text-anchor': 'middle', textLength: 182, lengthAdjust: 'spacingAndGlyphs', fill: 'currentColor' }, 'ACHIEVED'));
+};
 /** 每一頁共用的頂欄 */
 export const bar = (title, back = '#/', backText = '回到窗邊', extra) => el('header', 'bar', to(back, 'back', backText), el('h1', '', title), extra);

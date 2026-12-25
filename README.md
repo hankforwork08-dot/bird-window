@@ -27,7 +27,8 @@ cd docs && python3 -m http.server 8000
 | `docs/js/audio/manifest.js` | 叫聲檔名、錄音者、出處、授權 |
 | `docs/js/scenes/` | 場景（`場景.js`）與出沒規則（`場景Rules.js`） |
 | `docs/js/core/` | 引擎、相機、天空、窗戶、樹影、鳥的動作 |
-| `docs/js/guide/`、`docs/js/pages/` | 圖鑑、授權頁 |
+| `docs/js/feats/` | 成就清單（`list.js`）、動作判斷與紀錄 |
+| `docs/js/guide/`、`docs/js/pages/` | 圖鑑、成就頁、授權頁 |
 | `tools/` | 開發工具，不會被網站載入 |
 
 ## 新增鳥種
