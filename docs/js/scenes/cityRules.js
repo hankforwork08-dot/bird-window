@@ -1,7 +1,7 @@
 /**
  * 都市的出沒規則（純資料，共用欄位見 parkRules.js 與 streamRules.js）
  *   restless 每隔幾秒起飛繞一圈   airShare 加入時直接在空中盤旋的機率   air 空中盤旋的範圍   gape 飛行時張嘴兜蟲
- *   actsAt 站在特定地面時改用的動作比重（沙坑裡多半在洗沙浴）
+ *   actsAt 站在特定地面時改用的動作比重（沙浴只寫在沙坑裡，廣場與草坪不會做）
  *   file 整群魚貫換位置的間隔秒   wheel 整群起飛繞圈的間隔秒
  */
 export const CITY_RULES = {
@@ -16,7 +16,7 @@ export const CITY_RULES = {
   birds: {
     barnswallow: { limit: 8, stay: [30, 90], group: [4, 6], gap: [.3, 1.2], home: ['wire', 'wire', 'wire', 'nest', 'eave'], restless: [7, 18], airShare: .4, air: { c: [-.4, 2.5, -9.5], r: [4.4, .6, 2.6], w: 1.15, beat: 40, dip: .5 }, near: 2, tempo: [.4, 1.6], act: { look: 3, preen: 4, sing: 3, sidestep: 1 } },
     pacificswallow: { limit: 6, stay: [30, 90], group: [3, 5], gap: [.3, 1.2], home: ['wire', 'wire', 'nest', 'eave'], restless: [7, 18], airShare: .35, air: { c: [.2, 2.7, -10], r: [4, .6, 2.6], w: 1.05, beat: 38, dip: .5 }, near: 2, tempo: [.4, 1.6], act: { look: 3, preen: 4, sing: 3, sidestep: 1 } },
-    sparrow: { limit: 17, stay: [30, 90], group: [2, 5], gap: [.6, 3], home: ['wire', 'eave', 'plaza', 'sandpit', 'sandpit', 'bush'], ground: ['plaza', 'plaza', 'lawn', 'sandpit', 'sandpit'], actsAt: { sandpit: { dustbath: 6, look: 2, hop: 1.4, preen: 2, peck: 1, sing: 1 } }, gait: 'hop', move: [9, 22], tempo: [.25, 1.5], act: { look: 5, sidestep: 2, hop: 5, peck: 5, preen: 2, sing: 2, dustbath: .6 }, special: 'crowd', branchMax: 10, groundMax: 7, sleepHome: ['eave', 'bush'] },
+    sparrow: { limit: 17, stay: [30, 90], group: [2, 5], gap: [.6, 3], home: ['wire', 'eave', 'plaza', 'sandpit', 'sandpit', 'bush'], ground: ['plaza', 'plaza', 'lawn', 'sandpit', 'sandpit'], actsAt: { sandpit: { dustbath: 6, look: 2, hop: 1.4, preen: 2, peck: 1, sing: 1 } }, gait: 'hop', move: [9, 22], tempo: [.25, 1.5], act: { look: 5, sidestep: 2, hop: 5, peck: 5, preen: 2, sing: 2 }, special: 'crowd', branchMax: 10, groundMax: 7, sleepHome: ['eave', 'bush'] },
     whiteeye: { limit: 8, stay: [10, 15], group: [5, 6], gap: 0, home: ['bush', 'branch', 'branch'], move: [1.4, 3.4], tempo: [.05, .4], act: { look: 5, peck: 3, hang: 2, sing: 1.4, sidestep: 3 }, near: 1.6 },
     bulbul: { limit: 5, stay: [110, 130], group: [2, 4], gap: [2, 5], home: ['top', 'wire', 'branch'], move: [25, 50], tempo: [.5, 2], act: { look: 4, sing: 4, peck: 2, flutter: 1.6, sidestep: 1 }, special: 'social', near: 2.5, callFirst: true },
     myna: { limit: 5, stay: [30, 60], group: [3, 5], gap: [.3, 1.2], home: ['plaza', 'plaza', 'lawn', 'wire'], ground: ['plaza', 'lawn'], gait: 'walk', move: [14, 30], tempo: [.3, 1.6], act: { look: 2, walk: 6, hop: 1.5, peck: 3, sing: 3 }, special: 'bully', space: .75 },

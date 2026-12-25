@@ -64,6 +64,8 @@ export class Bird {
   pebble(k) { let m = this.props.stone; if (!m) { m = this.props.stone = makeProp('stone'); this.rig.pose.add(m); } m.visible = k < .97 && k > .02; const q = smooth(.32, .56, k); m.position.set(0, .06 + S1(q) * .12, .78 + q * .3); m.rotation.x = q * 2.6; m.scale.set(1.1, .7, 1); }
   leaves() { this.sys?.splash?.litter(a2.copy(this.pos).add(a1.set(-Math.sin(this.yaw) * this.size * .3, 0, -Math.cos(this.yaw) * this.size * .3))); }
   dust() { this.sys?.splash?.dust(this.pos, this.size); }
+  /** 在樹樁水池裡潑起的小水珠；n 為 0 時只起漣漪，air 表示從身上甩出來 */
+  spray(n, air) { const P = this.place.pool, fx = this.sys?.splash; if (!P || !fx) return; if (n) fx.spray(this.pos, P.y, this.size, n, air ? this.rig.hip * this.rig.scale : 0); if (!air) fx.ring(this.pos, P.y, .06 + this.size * .15, .32); }
   /** 沿地面走／跳到某點 */
   go(to, fast = 1, done = null) { this.walkTo = to; this.fast = fast; this.walkDone = done; this.action = null; }
   prop(kind, on) { let m = this.props[kind]; if (on && !m) { m = this.props[kind] = makeProp(kind); if (kind === 'catch') { m.position.set(0, .02, .12); m.rotation.y = PI / 2; m.scale.setScalar(4); this.rig.pose.add(m); } else if (kind !== 'mouse') { m.position.set(0, kind === 'fish' ? -.02 : -.05, this.rig.hr * .95 + this.L.bill.len * .8); m.scale.setScalar(1.1); this.rig.head.add(m); } else { m.position.set(0, -.12, .1); m.scale.setScalar(1.3); this.rig.pose.add(m); } } if (m) m.visible = on; }

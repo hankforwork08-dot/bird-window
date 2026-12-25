@@ -1,6 +1,6 @@
 /**
  * 端對端自我測試：npm test。模擬電腦、手機直式轉橫式、離線等情境（需要 Chrome 與 npm install）
- * 用法：node tools/test.mjs [photo|save|desktop|mobile|offline|guide] [截圖資料夾]
+ * 用法：node tools/test.mjs [photo|save|desktop|mobile|offline|guide|bath] [截圖資料夾]
  */
 import fs from 'node:fs'; import { serve, launch, localCdn } from './browser.mjs';
 const only = process.argv[2] || 'all', shots = process.argv[3]; let fail = 0; const ok = (n, v, x = '') => { console.log(v ? '✓' : '✗', n, x); if (!v) fail++; };
@@ -63,6 +63,12 @@ const T = {
     await p.evaluate(() => location.hash = '#/support'); await p.waitForTimeout(500); ok('沒有贊助頁：舊網址會回到窗邊', await p.evaluate(() => page.hidden && !document.body.innerHTML.includes('贊助'))); await p.evaluate(() => location.hash = '#/credits'); await p.waitForTimeout(300); ok('授權頁：列出全部錄音', await p.locator('.credits li').count() > 170);
     await p.evaluate(() => location.hash = '#/'); await p.waitForTimeout(500); ok('回到窗邊：恢復播放', await p.evaluate(() => !birdWindow.engine.paused)); clean('圖鑑', p); await c.close();
     const [d, q] = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, '#/guide'); await q.waitForTimeout(1000); ok('手機圖鑑：不左右溢出', await q.evaluate(() => page.scrollWidth <= innerWidth)); await shot(q, 'guide-phone'); await unlock(q, ['bluemagpie', 'barbet']); await q.evaluate(() => location.hash = '#/guide/bluemagpie'); await q.waitForTimeout(1200); ok('手機詳細頁：不左右溢出', await q.evaluate(() => page.scrollWidth <= innerWidth)); await shot(q, 'detail-phone'); await q.setViewportSize({ width: 844, height: 390 }); await q.waitForTimeout(800); await shot(q, 'detail-phone-l'); await d.close();
+  },
+  /** 沙浴只在都市的沙坑裡；高山小型鳥會進樹樁水池洗澡再飛回枝頭 */
+  async bath() {
+    const [c, p] = await open({ viewport: { width: 640, height: 360 } }), go = async id => { await p.click(`#place [data-s=${id}]`); await p.waitForFunction(id => birdWindow.scene === id && document.getElementById('load').classList.contains('done'), id, { timeout: 60000 }); };
+    await go('city'); const d = await p.evaluate(() => { const { engine: e, birds: B } = birdWindow; e.pause(true); e.time.hold('白天'); let n = 0, out = 0; const f = B.splash.dust; B.splash.dust = q => { n++; if (birdWindow.birds.place.zone(q.x, q.z) !== 'sandpit') out++; }; for (let i = 0; i < 1200 * 20; i++) B.update(.05); B.splash.dust = f; return [n, out]; }); ok('都市：沙浴都在沙坑裡', d[0] > 0 && d[1] === 0, d.join());
+    await go('highmtn'); const w = await p.evaluate(() => { const { engine: e, birds: B } = birdWindow; e.pause(true); e.time.hold('白天'); const S = new Set(), dry = new Set(); let wrong = 0; for (let i = 0; i < 600 * 20; i++) { B.update(.05); for (const b of B.birds) { if (b.action?.name === 'bathe') { S.add(b); if (!b.bath || Math.hypot(b.pos.x - B.place.pool.c.x, b.pos.z - B.place.pool.c.z) > .3) wrong++; } if (S.has(b) && !b.bath) dry.add(b); } } return [S.size, [...S].filter(b => !dry.has(b) && !b.leaving && !b.gone && !(b.bath && b.age - b.bathedAt < 40)).length, wrong, dry.size, [...new Set([...S].map(b => b.info.zh))].join('、')]; }); ok('高山：小型鳥進水池洗澡', w[0] > 3 && w[1] === 0 && w[2] === 0 && w[3] > w[0] / 2, w.join()); clean('洗澡', p); await c.close();
   },
   async offline() {
     const [c, p] = await open({ viewport: { width: 900, height: 500 } }); await p.evaluate(() => navigator.serviceWorker.ready); const n = await p.evaluate(() => fetch('./sw.js').then(r => r.text()).then(t => Object.keys(JSON.parse(t.match(/const MEDIA = (.*?);\n/)[1])).length)); let got = 0;

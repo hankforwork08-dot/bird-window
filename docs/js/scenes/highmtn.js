@@ -1,12 +1,14 @@
 /**
  * 高山場景：窗外正對冷杉與鐵杉的樹冠層。近處是箭竹、岩石與倒木的小平台，往外是山谷、層層稜線與雲海。
  * 地面取點 terrace 平台草地 / rocky 岩石邊
+ * 平台中央有一截積水的樹樁（stumpPool.js），小型鳥會進去洗澡
  * 停棲點 top 針葉樹頂 / bough 針葉樹橫枝 / limb 大鐵杉枝條 / snag 枯樹 / shrub 灌叢 / cane 箭竹 / rock 岩石 / log 倒木 / trunk / sill 窗沿
  */
 import * as THREE from 'three';
 import { seeded, smooth, lerp } from '../core/util.js';
 import { barkMat, leafTex, leafMat, Wood, Foliage, wind, bladeMat, clump, instanced } from './flora.js';
 import { bump, terrain, stones, scatterStones, grounds } from './terrain.js';
+import { createStumpPool } from './stumpPool.js';
 import { treeKit, climbable, conifer, needleTex, litterTex, grassTex, mistBand, ridge } from './treeKit.js';
 const V = THREE.Vector3, v3 = (x, y, z) => new V(x, y, z);
 
@@ -46,10 +48,11 @@ export function createHighmtnScene({ low = false } = {}) {
   K.sill(); K.finish([hem, fir, shrub]); add(wood.build(), bark); add(dead.build(), barkMat(R, '#a8a094'));
   add(hem.build(), leafMat(needleTex(R, ['#4d7444', '#3b6038', '#648a50']))); add(fir.build(), leafMat(needleTex(R, ['#3f6a50', '#2f5644', '#54805f']), .012)); add(shrub.build(), leafMat(leafTex(R, { n: 60, len: 26, wid: .5, cols: ['#3f5f36', '#58783f', '#7a4a34'] }), .012)); add(berry.build(), leafMat(leafTex(R, { n: 16, len: 26, flower: { p: .6, col: '#c8402e' } }), .012), false);
 
-  const fits = { terrace: (x, z) => z > lip(x) + .5, rocky: (x, z) => z > -7 && Math.hypot(x, z + 5.6) < 1.6 }, GP = grounds({ eye: EYE, blocks, fits, height: heightAt, home: v3(.2, heightAt(.2, -5), -5), near: -4, depth: 3.2, spread: [.9, .42] });
-  const grey = new THREE.Color(), P = { id: 'highmtn', group, perches, trunk, ...GP, heightAt: (x, z) => heightAt(x, z) + .01, G, cover, landKinds: ['terrace', 'rocky'], land: .75, fog: 0, fogTo: 0,
+  const stump = createStumpPool({ x: .14, z: -5.45, heightAt, low }); group.add(stump.group); blocks.push(stump.block);
+  const fits = { terrace: (x, z) => z > lip(x) + .5, rocky: (x, z) => z > -7 && Math.hypot(x, z + 5.6) < 1.6 }, GP = grounds({ eye: EYE, blocks, fits, height: heightAt, home: v3(.2, heightAt(.2, -4.5), -4.5), near: -4, depth: 3.2, spread: [.9, .42] });
+  const grey = new THREE.Color(), P = { id: 'highmtn', group, perches, trunk, pool: stump.pool, ...GP, heightAt: (x, z) => heightAt(x, z) + .01, G, cover, landKinds: ['terrace', 'rocky'], land: .75, fog: 0, fogTo: 0,
     /** 雲霧飄過：能見度降低、色調轉灰白 */
     grade(T) { if (P.fog < .01) return T; const k = P.fog, o = { ...T }; grey.copy(T.fog).lerp(T.hor, .5); for (const n of ['zen', 'hor', 'cloud', 'hill', 'fog']) o[n] = T[n].clone().lerp(grey, k * .75); o.fogN = lerp(T.fogN, 4, k); o.fogF = lerp(T.fogF, 24, k); o.sunI = T.sunI * (1 - k * .55); o.stars = T.stars * (1 - k); return o; },
-    update(T, time, dt = .016) { wind.value = time; P.fog += (P.fogTo - P.fog) * Math.min(1, dt * .16); mist(T, time, T.mist * .25 + P.fog * .75, 2.4); sea(T, time * .6, .8, 3); const k = smooth(.3, .8, P.fog); snow.visible = k > .02; sm.opacity = k * .85; sm.color.copy(T.hor).lerp(T.sky, .5); if (snow.visible) { F.forEach((f, i) => { sp[i * 3] = f[0] + Math.sin(time * .7 + f[3]) * .25; sp[i * 3 + 1] = ((f[1] - time * .55) % 6 + 6) % 6 - 1.2; sp[i * 3 + 2] = f[2]; }); sg.attributes.position.needsUpdate = true; } } };
+    update(T, time, dt = .016) { wind.value = time; stump.update(T); P.fog += (P.fogTo - P.fog) * Math.min(1, dt * .16); mist(T, time, T.mist * .25 + P.fog * .75, 2.4); sea(T, time * .6, .8, 3); const k = smooth(.3, .8, P.fog); snow.visible = k > .02; sm.opacity = k * .85; sm.color.copy(T.hor).lerp(T.sky, .5); if (snow.visible) { F.forEach((f, i) => { sp[i * 3] = f[0] + Math.sin(time * .7 + f[3]) * .25; sp[i * 3 + 1] = ((f[1] - time * .55) % 6 + 6) % 6 - 1.2; sp[i * 3 + 2] = f[2]; }); sg.attributes.position.needsUpdate = true; } } };
   return P;
 }
