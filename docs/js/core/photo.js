@@ -15,15 +15,15 @@ function visiblePixels(engine, group, base, rt) {
   r.setRenderTarget(rt); r.render(engine.scene, engine.camera.cam); r.readRenderTargetPixels(rt, 0, 0, rt.width, rt.height, buf); r.setRenderTarget(null); group.forEach(b => b.obj.visible = true);
   let n = 0; for (let i = 0; i < buf.length; i += 4) if (Math.abs(buf[i] - base[i]) + Math.abs(buf[i + 1] - base[i + 1]) + Math.abs(buf[i + 2] - base[i + 2]) > 18) n++; return n;
 }
-/** 擷取目前相機畫面，回傳 { blob, birds } */
+/** 擷取目前相機畫面，回傳 { blob, birds 拍到的鳥種, each 拍到的每一隻 } */
 export async function takePhoto(engine, birds) {
   engine.render(); const blob = await new Promise(r => engine.renderer.domElement.toBlob(r, 'image/jpeg', .93));
-  const found = birds.inView(engine.camera.cam).filter(v => v.size > .012), caught = new Map(); if (!found.length) return { blob, birds: [] };
+  const found = birds.inView(engine.camera.cam).filter(v => v.size > .012), caught = new Map(); if (!found.length) return { blob, birds: [], each: [] };
   const w = 480, h = Math.round(w / engine.camera.cam.aspect), rt = new WebGLRenderTarget(w, h, { colorSpace: SRGBColorSpace }), base = new Uint8Array(w * h * 4), r = engine.renderer;
   r.shadowMap.needsUpdate = false; r.setRenderTarget(rt); r.render(engine.scene, engine.camera.cam); r.readRenderTargetPixels(rt, 0, 0, w, h, base); r.setRenderTarget(null);
   const ok = new Set([...new Set(found.map(v => v.b.id))].filter(id => visiblePixels(engine, birds.birds.filter(b => b.id === id), base, rt) > 9)); rt.dispose();
   for (const v of found) if (ok.has(v.b.id)) { const c = caught.get(v.b.id); if (c) c.n++; else caught.set(v.b.id, { info: v.b.info, n: 1, fresh: seen.add(v.b.id, v.b.sex) }); }
-  return { blob, birds: [...caught.values()] };
+  return { blob, birds: [...caught.values()], each: found.filter(v => ok.has(v.b.id)).map(v => v.b) };
 }
 /**
  * 存照片，回傳結果：shared 分享選單已完成、cancel 使用者關掉選單、download 已下載、none 這個瀏覽器存不了
