@@ -288,7 +288,7 @@ export function createBird(id, variant = 'adult') {
     mesh(s > 0 ? kit.inL : kit.inR, kit.vcMat, sh); el.position.set(s * kit.wl, 0, 0); sh.add(el); mesh(s > 0 ? kit.outL : kit.outR, kit.vcMat, el); return { sh, el, s };
   });
   const legs = [1, -1].map(s => { const g = new THREE.Group(); const m = mesh(kit.leg, kit.vcMat, g, false); g.position.set(s * R * .36, L.leg + R * .5, .02); m.position.y = -(L.leg + R * .5); pose.add(g); return g; });
-  root.userData.rig = { L, R, hr, hip, pose, body, torso, neck, neckMesh, head, eyes, glint, jaw, crest, tail, folded, wings, legs, scale: kit.scale, size: kit.size, neckLen: L.neck + hr * .72 };
+  root.userData.rig = { L, R, hr, hip, pose, body, torso, neck, neckMesh, head, eyes, glint, jaw, crest, tail, folded, wings, legs, scale: kit.scale, size: kit.size, neckLen: (L.neck + hr * .72) * (L.neckK ?? 1), neckMin: L.neckK ? (L.neck + hr * .72) * .5 : 0 };
   applyPose(root.userData.rig, restPose(L));
   if (kit.fit) { root.scale.setScalar(1); root.updateMatrixWorld(true); kit.scale = kit.size / modelLength(head, crest, [tail, ...folded]); kit.fit = false; root.scale.setScalar(kit.scale); root.userData.rig.scale = kit.scale; }
   return root;
@@ -308,7 +308,8 @@ export function applyPose(r, p) {
   r.body.rotation.x = -p.pitch; r.body.position.y = r.hip;
   r.body.scale.set(1 + p.squash * .6, 1 - p.squash, 1 + p.squash * .2);
   if (r.neckMesh.morphTargetInfluences) r.neckMesh.morphTargetInfluences[0] = Math.min(1, Math.max(0, (p.neck - .95) / .55));
-  const n = r.neckLen * p.neck; r.neckMesh.scale.set(1 + p.throat * .1, n, 1 + p.throat * .17);
+  const n = Math.max(r.neckLen * p.neck, r.neckMin); // 縮短脖子的鳥睡覺時不再往下縮，頭才不會陷進身體
+  r.neckMesh.scale.set(1 + p.throat * .1, n, 1 + p.throat * .17);
   r.neck.rotation.x = p.pitch + p.lean; r.head.position.y = n;
   r.head.rotation.set(p.headPitch - p.lean, p.headYaw, p.headRoll, 'YXZ');
   r.jaw.rotation.x = .1 + p.bill * .55;
