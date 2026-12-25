@@ -26,7 +26,7 @@ export const FOOTHILL_RULES = {
     monarch: { limit: 2, stay: [30, 60], group: [1, 2], gap: [1, 4], home: ['mid', 'mid', 'low'], move: [8, 16], tempo: [.2, 1], act: { sally: 4, fan: 3, look: 3, sing: 2.5, sidestep: 1 }, after: 'fan' },
     bronzeddrongo: { limit: 2, stay: [30, 60], group: [1, 2], gap: [1, 4], home: ['snag', 'canopy', 'mid'], move: [16, 30], tempo: [.3, 1.1], act: { sally: 4, sing: 4, tailwag: 3, look: 2 }, special: 'mob' },
     minivet: { limit: 8, stay: [30, 60], group: [6, 8], gap: [.05, .4], home: ['top', ...canopy], move: [6, 12], near: 2.8, tempo: [.3, 1.2], act: { look: 4, sing: 3, peck: 2, sidestep: 3, sally: .5 } },
-    pitta: { limit: 1, stay: [30, 90], group: [1, 1], home: ['litter', 'stage'], ground: ['litter', 'stage'], gait: 'hop', months: [4, 5, 6, 7, 8, 9], tempo: [.3, 1.4], act: { hop: 6, dab: 3, worm: 2.5, look: 3, sing: 2 }, callFirst: true },
+    pitta: { limit: 1, stay: [30, 90], group: [1, 1], home: ['litter', 'stage'], ground: ['litter', 'stage'], gait: 'hop', tempo: [.3, 1.4], act: { hop: 6, dab: 3, worm: 2.5, look: 3, sing: 2 }, callFirst: true },
     mountainscops: { limit: 2, stay: [60, 180], group: [1, 1], home: ['mid', 'mid', 'snag', 'low'], tempo: [1, 4], act: { hoot: 6, headturn: 4, freeze: 2, mouse: .7 }, callFirst: true },
     serpenteagle: { limit: 1, group: [1, 1], special: 'soar', orbit: { c: [1.5, 5.9, -20], r: [3.7, 3.4], w: .8, loops: 3 }, act: { sing: 1 }, home: ['air'] },
     kite: { limit: 2, group: [1, 2], special: 'soar', twist: true, orbit: { c: [1.3, 5.4, -19], r: [3.6, 3.2], w: .85, loops: 3 }, act: { sing: 1 }, home: ['air'] },
