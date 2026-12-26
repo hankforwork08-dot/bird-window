@@ -5,6 +5,7 @@
  * birds[id]
  *   limit 同時上限   stay 停留秒數   group 一次來幾隻   gap 跟隨者間隔秒（0 = 同時）
  *   home  停棲偏好（可重複以加權）   act 閒暇動作權重   tempo 動作間隔秒
+ *   huddle 停在同一根枝條時會擠在一起（見 core/huddle.js）
  *   gait  地面移動方式   move 換位置間隔秒   special 特殊行為（見 core/behaviors.js）
  */
 export const PARK_RULES = {
@@ -28,7 +29,7 @@ export const PARK_RULES = {
     barbet: { limit: 1, stay: [28, 34], group: [1, 1], home: ['fruit', 'fruit', 'branch'], move: [14, 22], tempo: [.6, 2], act: { sing: 6, look: 3, peck: 3 } },
     nightheron: { limit: 1, stay: [60, 180], group: [1, 1], home: ['ground', 'ground', 'path'], gait: 'walk', move: [999, 999], tempo: [.6, 2], act: { freeze: 5, walk: 4, neck: 2, worm: 2.5, sing: .3 }, acts: { 夜晚: { freeze: 3, sing: 3, walk: 2, neck: 2, worm: 1 } } },
     woodpecker: { limit: 1, stay: [20, 40], group: [1, 1], home: ['trunk'], tempo: [.2, .8], act: { climb: 5, drum: 5, look: 1, sing: 1.5 }, special: 'hole' },
-    munia: { limit: 10, stay: [30, 60], group: [6, 9], gap: 0, home: ['low'], move: [10, 20], tempo: [.3, 1.4], act: { look: 5, sidestep: 3, peck: 4, preen: 1, sing: 2 } },
+    munia: { limit: 10, stay: [30, 60], group: [6, 9], gap: 0, home: ['low'], move: [10, 20], tempo: [.3, 1.4], act: { look: 5, sidestep: 3, peck: 4, preen: 1, sing: 2 }, huddle: { start: [.8, 3], gap: [.25, 1], act: { look: 5, snuggle: 5, preen: 2, sing: 1.5, hunch: .5 } } },
     drongo: { limit: 1, stay: [28, 34], group: [1, 1], home: ['snag', 'top'], move: [999, 999], tempo: [.3, 1], act: { sing: 4, tailwag: 5, look: 2, sally: 1.6 }, special: 'mob' },
     brownshrike: { limit: 1, stay: [50, 65], group: [1, 1], home: ['snag', 'top'], move: [999, 999], tempo: [.5, 2], act: { look: 6, tailwag: 4, sally: 1, sing: .4 } },
     longtailedshrike: { limit: 1, stay: [50, 65], group: [1, 1], home: ['snag', 'top'], move: [999, 999], tempo: [.5, 2], act: { look: 6, tailwag: 4, sally: 1, sing: .4 } },

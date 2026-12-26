@@ -2,7 +2,7 @@
  * 公園場景（只管「長什麼樣」與「哪裡可以停」；出沒規則在 parkRules.js）
  * createParkScene() → { group, perches, groundPoint, trunk, lake, update, G }
  *
- * perch = { pos, dir, kind, group, up }
+ * perch = { pos, dir, kind, group, r, line, k }（line、k：在哪根枝條的哪個位置）
  *   kind: branch 枝條 / top 樹梢 / low 矮枝 / sill 窗沿 / fruit 果枝
  */
 import * as THREE from 'three';
@@ -63,7 +63,8 @@ export function createParkScene({ low = false } = {}) {
   /** 主枝：放樣＋登錄停棲點 */
   const limb = (W, pts, r0, r1, o = {}) => {
     const c = W.tube(pts.map(p => v3(...p)), r0, r1, 22, 9), n = o.n || 0; for (let k = 0; k <= 1; k += .03) stems.push([c.getPointAt(k), r0 + (r1 - r0) * Math.pow(k, .85)]);
-    for (let i = 0; i < n; i++) { const k = (o.from ?? .4) + ((o.to ?? .97) - (o.from ?? .4)) * (n > 1 ? i / (n - 1) : 0), P = c.getPointAt(k), T = c.getTangentAt(k), r = r0 + (r1 - r0) * Math.pow(k, .85); perches.push({ pos: P.clone().add(v3(0, r * .92, 0)), dir: T, kind: o.kind || 'branch', group: o.group, r }); }
+    const line = { len: c.getLength(), at(k) { const r = r0 + (r1 - r0) * Math.pow(k, .85); return { pos: c.getPointAt(k).add(v3(0, r * .92, 0)), dir: c.getTangentAt(k), r }; } };
+    for (let i = 0; i < n; i++) { const k = (o.from ?? .4) + ((o.to ?? .97) - (o.from ?? .4)) * (n > 1 ? i / (n - 1) : 0); perches.push({ ...line.at(k), kind: o.kind || 'branch', group: o.group, line, k }); }
     return c;
   };
   /** 細枝與末端葉叢 */
