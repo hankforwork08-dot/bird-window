@@ -14,7 +14,7 @@ export const ALPINE_RULES = {
   },
   sleepers: ['scalythrush', 'collaredrobin', 'shortwing'],
   birds: {
-    hillpartridge: { limit: 4, stay: [60, 180], group: [2, 5], gap: [.5, 1.6], home: ['litter'], ground: ['litter', 'litter', 'trail'], gait: 'walk', speed: .24, enter: 'cover', exit: 'cover', near: 1.4, space: .45, tempo: [.2, 1.2], act: { scratch: 7, walk: 5, dab: 3, look: 2, sing: 1.6 }, nod: .5, duet: true, callFirst: true },
+    hillpartridge: { limit: 4, stay: [60, 180], group: [2, 5], brood: [2, 3], gap: [.5, 1.6], home: ['litter'], ground: ['litter', 'litter', 'trail'], gait: 'walk', speed: .24, enter: 'cover', exit: 'cover', near: 1.4, space: .45, tempo: [.2, 1.2], act: { scratch: 7, walk: 5, dab: 3, look: 2, sing: 1.6 }, nod: .5, duet: true, callFirst: true },
     swinhoe: { limit: 2, stay: [120, 240], group: [1, 2], gap: [1.5, 4], home: ['stage'], ground: ['stage'], males: .75, gait: 'walk', speed: .2, enter: 'cover', exit: 'cover', near: 1.8, space: .9, tempo: [.5, 2], act: { walk: 7, scratch: 4, dab: 3, look: 3, flap: .8, sing: .5 }, nod: .4 },
     mikado: { limit: 1, stay: [120, 300], group: [1, 1], home: ['stage'], ground: ['stage'], males: .75, gait: 'walk', speed: .15, enter: 'cover', exit: 'cover', space: 1, tempo: [.8, 2.6], act: { walk: 8, look: 3, dab: 3, freeze: 1.5, sing: .5 }, nod: .3 },
     collaredrobin: { limit: 3, stay: [30, 90], group: [1, 2], gap: [.8, 3], home: ['low', 'low', 'stone', 'log', 'trail'], ground: ['trail', 'litter'], gait: 'hop', move: [6, 13], tempo: [.2, 1.1], act: { tailwag: 6, look: 3, hop: 3, dab: 2, sing: 2.4, sidestep: 1.5 }, near: 3 },

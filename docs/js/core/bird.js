@@ -50,7 +50,7 @@ export class Bird {
     if (this.trunkMode) { this.h = d.h; this.ang = d.a; }
     const f = this.flight.done; this.flight.done = null; f?.(this);
   }
-  play(name) { if (this.props.stone) this.props.stone.visible = false; if (ACTIONS[name]?.voiced && hushed(this.sys?.period, this.id)) name = 'look'; const A = ACTIONS[name]; if (!A) return; this.action = { A, name, t: 0, d: rand(...A.d), voiced: A.voiced }; A.start?.(this); if (A.voiced) this.sys?.voice?.call(this); }
+  play(name) { if (this.mom && ACTIONS[name]?.voiced) name = 'look'; /* 雛鳥沒有自己的錄音 */ if (this.props.stone) this.props.stone.visible = false; if (ACTIONS[name]?.voiced && hushed(this.sys?.period, this.id)) name = 'look'; const A = ACTIONS[name]; if (!A) return; this.action = { A, name, t: 0, d: rand(...A.d), voiced: A.voiced }; A.start?.(this); if (A.voiced) this.sys?.voice?.call(this); }
   /** 腳邊或嘴前的漣漪／水花（在水裡才有） */
   ripple(s = .3, o = .4, drops = false, ahead = 0) { const w = this.place.water, fx = this.sys?.splash; if (!fx || !w) return; const p = a2.copy(this.pos); p.x += Math.sin(this.yaw) * ahead; p.z += Math.cos(this.yaw) * ahead; if (!overWater(this.place, p.x, p.z)) return; drops ? fx.burst(p, w.y, s) : fx.ring(p, w.y, s, o); }
   /** 動作進行中慢慢往前挪；走出原本的地面就轉向 */
@@ -75,6 +75,7 @@ export class Bird {
     const r = this.rule; if (this.asleep) return this.play('sleep');
     if (this.riot > 0) { this.riot -= 1; this.next ||= pick(['sing', 'sing', 'flutter', 'tailwag']); }
     if (this.next) { const n = this.next; this.next = null; return this.play(n); }
+    if (this.mom) return this.sys.forage(this);
     if (this.huddle) return this.sys.cuddle(this);
     let n = weighted(this.onGround && r.actsAt?.[this.place.zone?.(this.pos.x, this.pos.z)] || r.acts?.[this.sys.period] || r.act); const A = ACTIONS[n];
     if (n === 'hop' || n === 'walk') { if (this.onGround || r.amphib) { this.go(this.pickStep(n)); return; } n = 'sidestep'; }
@@ -83,7 +84,7 @@ export class Bird {
     if (n === 'dash') { const p = this.place.groundPoint(pick(r.ground), this.pos, 2.4); if (this.onGround && this.place.clear(this.pos, p)) { this.go(p, 4.2); this.next = 'dab'; } else this.play('look'); return; } if (n === 'sally' || n === 'mouse') return this.sally(n);
     if (A?.ground && !this.onGround || A?.perch && this.onGround || A?.water && !this.swimming) n = 'look'; this.play(n);
   }
-  pickStep(n) { const sp = this.rule.space || .42, kind = pick(this.rule.ground || ['ground']); for (let i = 0; i < 8; i++) { const p = this.place.groundPoint(kind, this.pos, n === 'hop' ? 1.1 : 2.1); if (this.place.clear && i < 7 && !this.place.clear(this.pos, p)) continue; if (!this.sys.birds.some(b => b !== this && !b.flying && b.here.distanceTo(p) < sp)) return p; } return this.place.clear ? this.pos.clone() : this.place.groundPoint(kind, this.pos, 1); }
+  pickStep(n) { const sp = this.rule.space || .42, kind = pick(this.rule.ground || ['ground']); for (let i = 0; i < 8; i++) { const p = this.place.groundPoint(kind, this.pos, n === 'hop' ? 1.1 : 2.1); if (this.place.clear && i < 7 && !this.place.clear(this.pos, p)) continue; if (!this.sys.birds.some(b => b !== this && !b.mom && !b.flying && b.here.distanceTo(p) < sp)) return p; } return this.place.clear ? this.pos.clone() : this.place.groundPoint(kind, this.pos, 1); }
   sidestep() { const s = this.sys.perches.filter(p => p.group === this.perch.group && !p.bird && p.pos.distanceTo(this.pos) < .62 && !this.sys.squeezed(p, this.size)); if (!s.length) return this.play('look'); const d = pick(s); this.release(); d.bird = this; this.perch = d; this.dest = d; this.hop = { a: this.pos.clone(), b: d.pos.clone(), t: 0, d: .22, h: Math.min(.09, this.size * .3) }; }
   climb() { const F = this.place.trunk.face, a = this.ang + rand(-.5, .45); if (this.rule.headDown) { if (this.h < .35) this.dn = false; else if (this.h > .57 || this.dn === undefined) this.dn = true; } this.climbTo = { h: clamp(this.h + rand(.02, .075) * (this.dn ? -1 : 1), .3, .62), a: F === undefined ? a : clamp(a, F - .75, F + .75) }; }
   swim() { this.swimTo = this.place.water.point(this.pos); }
@@ -105,7 +106,7 @@ export class Bird {
   /** 紅嘴鷗：飛起來再俯衝到水面搶食 */
   snatch() { const p = this.place.water.point(), up = new V((this.pos.x + p.x) / 2, this.pos.y + rand(1.6, 2.6), (this.pos.z + p.z) / 2 - .5); p.y -= this.rig.hip * this.rig.scale * .4; this.fly({ pos: p, kind: 'water' }, () => { this.next = 'dab'; }, { path: [up], speed: 4.6 }); }
   /** 害羞的水邊鳥：拔腿跑進草叢消失 */
-  hide(from, fast = 4.2) { const c = [...this.place.cover].filter(q => q.distanceTo(this.pos) < 9).sort((a, b) => (a.distanceTo(this.pos) - (from ? a.distanceTo(from) : 0)) - (b.distanceTo(this.pos) - (from ? b.distanceTo(from) : 0)))[0] || this.place.cover[0]; this.scripted = true; this.asleep = false; this.hop = this.climbTo = this.swimTo = null; this.go(c.clone(), fast, () => { this.gone = true; }); }
+  hide(from, fast = 4.2) { const c = [...this.place.cover].filter(q => q.distanceTo(this.pos) < 9).sort((a, b) => (a.distanceTo(this.pos) - (from ? a.distanceTo(from) : 0)) - (b.distanceTo(this.pos) - (from ? b.distanceTo(from) : 0)))[0] || this.place.cover[0]; this.den = c; this.scripted = true; this.asleep = false; this.hop = this.climbTo = this.swimTo = null; this.go(c.clone(), fast, () => { this.gone = true; }); }
   /** 俯衝捕食再回原位（空中飛蟲或地面老鼠） */
   sally(kind) {
     const home = this.perch; if (!home) return this.play('look'); const g = this.place.groundPoint(this.place.landKinds[0]); const mid = kind === 'mouse' ? g : new V(this.pos.x + rand(-2.2, 2.2), this.pos.y + rand(-1.4, .5), this.pos.z + rand(.4, 2));

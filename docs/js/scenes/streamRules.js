@@ -2,6 +2,7 @@
  * 溪流的出沒規則（純資料，欄位說明見 parkRules.js，以下是溪流多用到的欄位）
  *   ground   走動時偏好的地面：beach 石灘 / shallow 淺水 / mud 泥灘 / grass 草地
  *   speed    步行速度   amphib 可下水游   enter、exit 進退場：fly 飛 / cover 草叢 / dive 潛水
+ *   brood    帶頭的成鳥身後跟幾隻雛鳥（見 core/brood.js，外觀寫在 looks 的 chick）
  *   big      大型鷺科（會嚇到害羞的鳥）   shy 一受驚就跑進草叢   avoid 停棲時避開大型鷺
  *   wag 尾巴上下擺   cock 翹尾   flick 彈尾   bound 波浪飛行   flightCall 起飛時鳴叫機率
  */
@@ -21,7 +22,7 @@ export const STREAM_RULES = {
     kingfisher: { limit: 1, stay: [20, 40], group: [1, 1], home: ['over', 'over', 'rock'], move: [999, 999], tempo: [.4, 1.5], act: { still: 5, nod: 3, plunge: 3, look: 2, sing: .8 }, avoid: true, flightCall: .7, callFirst: true },
     plainprinia: { limit: 2, stay: [20, 40], group: [1, 1], home: ['reed'], move: [5, 11], tempo: [.2, 1], act: { sing: 6, look: 3, sidestep: 3, tailwag: 1 }, cock: .75, callFirst: true },
     yellowprinia: { limit: 2, stay: [20, 40], group: [1, 1], home: ['reed'], move: [5, 11], tempo: [.2, 1], act: { sing: 6, look: 3, sidestep: 3, tailwag: 1 }, cock: .85, callFirst: true },
-    moorhen: { limit: 2, stay: [60, 120], group: [1, 1], home: ['mud'], ground: ['mud', 'shallow'], gait: 'walk', speed: .3, amphib: true, enter: 'cover', exit: 'cover', shy: true, tempo: [.4, 1.8], act: { swim: 5, walk: 4, peck: 4, look: 2, sing: 1 }, flick: 1, nod: 1 },
+    moorhen: { limit: 2, stay: [60, 120], group: [1, 1], brood: [2, 3], home: ['mud'], ground: ['mud', 'shallow'], gait: 'walk', speed: .3, amphib: true, enter: 'cover', exit: 'cover', shy: true, tempo: [.4, 1.8], act: { swim: 5, walk: 4, peck: 4, look: 2, sing: 1 }, flick: 1, nod: 1 },
     waterhen: { limit: 1, stay: [60, 120], group: [1, 1], home: ['mud'], ground: ['mud', 'mud', 'beach'], gait: 'walk', speed: .34, enter: 'cover', exit: 'cover', shy: true, tempo: [.4, 2], act: { walk: 6, peck: 4, look: 3, sing: 1.4 }, flick: .8, nod: .6 },
     littleegret: { limit: 3, stay: [30, 90], group: [1, 1], home: ['shallow', 'shallow', 'shallow', 'rock'], ground: ['shallow'], gait: 'walk', speed: .3, move: [22, 45], tempo: [.3, 1.6], act: { walk: 5, stab: 4, stir: 3, freeze: 2, preen: .8, sing: .3 }, big: true, space: 1.2 },
     greategret: { limit: 2, stay: [60, 180], group: [1, 1], home: ['shallow'], ground: ['shallow'], gait: 'walk', speed: .17, tempo: [.8, 2.5], act: { walk: 4, stab: 2.5, freeze: 5, preen: .6, sing: .25 }, big: true, space: 1.6 },
