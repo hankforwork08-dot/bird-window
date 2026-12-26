@@ -1,6 +1,6 @@
 /**
  * 端對端自我測試：npm test。模擬電腦、手機直式轉橫式、離線等情境（需要 Chrome 與 npm install）
- * 用法：node tools/test.mjs [photo|save|desktop|mobile|offline|guide|bath|huddle|feats] [截圖資料夾]
+ * 用法：node tools/test.mjs [photo|save|desktop|mobile|offline|guide|bath|huddle|ripple|feats] [截圖資料夾]
  */
 import fs from 'node:fs'; import { serve, launch, localCdn } from './browser.mjs';
 const only = process.argv[2] || 'all', shots = process.argv[3]; let fail = 0; const ok = (n, v, x = '') => { console.log(v ? '✓' : '✗', n, x); if (!v) fail++; };
@@ -83,6 +83,12 @@ const T = {
         if (done) out.full++; out.slow = Math.max(out.slow, done);
       } B.perches = all; B.stop(); B.resume(); return out; });
     ok('斑文鳥：同一根枝條上最後擠成一團', r.full === 10, JSON.stringify(r)); ok('斑文鳥：是一小步一小步跳過去的', r.hops > 60 && r.jump < .09); ok('斑文鳥：身體貼著，但沒有疊在一起', r.near > .7 && r.far < 1); ok('斑文鳥：跳的時候都在枝條上', r.float === 0); clean('擠在一起', p); await c.close();
+  },
+  /** 漣漪：海邊最多鳥的黃昏與夜晚，每一圈都要自己散掉，不能散到一半被新的搶走 */
+  async ripple() {
+    const [c, p] = await open({ viewport: { width: 640, height: 360 } }); await p.click('#place [data-s=seaside]'); await p.waitForFunction(() => birdWindow.scene === 'seaside' && document.getElementById('load').classList.contains('done'), null, { timeout: 60000 });
+    for (const t of ['黃昏', '夜晚']) { const [made, cut, most, n] = await p.evaluate(t => { const { engine: e, birds: B } = birdWindow, S = B.splash, ring = S.ring; e.pause(true); B.stop(); B.resume(); e.time.hold(t); let made = 0, cut = 0, most = 0; S.ring = function (...a) { const was = this.rings.map(r => r.t), last = this.ringMesh.count; ring.apply(this, a); made++; if (this.rings.some((r, i) => r.t === 0 && was[i] > 0 && was[i] < 1.7)) cut++; most = Math.max(most, last); }; for (let i = 0; i < 1200 * 20; i++) B.update(.05); delete S.ring; return [made, cut, most, S.rings.length]; }, t); ok(`漣漪：海邊${t}，每一圈都完整散開`, made > 100 && !cut, `${made} 圈，同時最多 ${most}/${n}`); }
+    clean('漣漪', p); await c.close();
   },
   /** 成就：每個動作都等牠自然做出來再拍，另外確認早一點、晚一點拍也算 */
   async feats() {
