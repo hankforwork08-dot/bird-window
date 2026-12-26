@@ -75,6 +75,7 @@ export class Bird {
     const r = this.rule; if (this.asleep) return this.play('sleep');
     if (this.riot > 0) { this.riot -= 1; this.next ||= pick(['sing', 'sing', 'flutter', 'tailwag']); }
     if (this.next) { const n = this.next; this.next = null; return this.play(n); }
+    if (this.huddle) return this.sys.cuddle(this);
     let n = weighted(this.onGround && r.actsAt?.[this.place.zone?.(this.pos.x, this.pos.z)] || r.acts?.[this.sys.period] || r.act); const A = ACTIONS[n];
     if (n === 'hop' || n === 'walk') { if (this.onGround || r.amphib) { this.go(this.pickStep(n)); return; } n = 'sidestep'; }
     if (n === 'sidestep') { if (this.perch?.group && !this.onGround) this.sidestep(); else this.play('look'); return; }
@@ -83,7 +84,7 @@ export class Bird {
     if (A?.ground && !this.onGround || A?.perch && this.onGround || A?.water && !this.swimming) n = 'look'; this.play(n);
   }
   pickStep(n) { const sp = this.rule.space || .42, kind = pick(this.rule.ground || ['ground']); for (let i = 0; i < 8; i++) { const p = this.place.groundPoint(kind, this.pos, n === 'hop' ? 1.1 : 2.1); if (this.place.clear && i < 7 && !this.place.clear(this.pos, p)) continue; if (!this.sys.birds.some(b => b !== this && !b.flying && b.here.distanceTo(p) < sp)) return p; } return this.place.clear ? this.pos.clone() : this.place.groundPoint(kind, this.pos, 1); }
-  sidestep() { const s = this.sys.perches.filter(p => p.group === this.perch.group && !p.bird && p.pos.distanceTo(this.pos) < .62); if (!s.length) return this.play('look'); const d = pick(s); this.release(); d.bird = this; this.perch = d; this.dest = d; this.hop = { a: this.pos.clone(), b: d.pos.clone(), t: 0, d: .22, h: Math.min(.09, this.size * .3) }; }
+  sidestep() { const s = this.sys.perches.filter(p => p.group === this.perch.group && !p.bird && p.pos.distanceTo(this.pos) < .62 && !this.sys.squeezed(p, this.size)); if (!s.length) return this.play('look'); const d = pick(s); this.release(); d.bird = this; this.perch = d; this.dest = d; this.hop = { a: this.pos.clone(), b: d.pos.clone(), t: 0, d: .22, h: Math.min(.09, this.size * .3) }; }
   climb() { const F = this.place.trunk.face, a = this.ang + rand(-.5, .45); if (this.rule.headDown) { if (this.h < .35) this.dn = false; else if (this.h > .57 || this.dn === undefined) this.dn = true; } this.climbTo = { h: clamp(this.h + rand(.02, .075) * (this.dn ? -1 : 1), .3, .62), a: F === undefined ? a : clamp(a, F - .75, F + .75) }; }
   swim() { this.swimTo = this.place.water.point(this.pos); }
   /** 小鷿鷈：潛下去，過一會兒從別處冒出來 */
@@ -126,7 +127,7 @@ export class Bird {
       else { this.look(g); if ((this.wait -= dt) <= 0 && !this.scripted) this.think(); }
       if (this.swimming) { this.pos.y = this.floatY(); this.ride(g); } else if (this.onGround && !this.hop) this.dodge(dt);
       if (this.faceTo !== undefined && !this.trunkMode) { this.yaw += wrap(this.faceTo - this.yaw) * (1 - Math.exp(-dt * 9)); }
-      g.squash += Math.sin(this.age * 3.1 + this.seed) * .006; // 呼吸
+      g.squash += Math.sin(this.age * 3.1 + this.seed) * .006 + (this.huddle?.snug ? .05 : 0); // 呼吸；擠在一起時羽毛蓬一點
     }
     if (this.trunkMode && !this.flying) this.clingTrunk(g);
     if (g.fast) rate = 60; if (g.quick) rate = 24; const kk = 1 - Math.exp(-dt * rate), ks = 1 - Math.exp(-dt * 22);
