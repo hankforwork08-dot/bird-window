@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { LOOKS, hex, mix, ss } from './looks.js';
 import './looks2.js';
+import './chicks.js';
 import { birdById } from './registry.js';
 
 const V = THREE.Vector3, PI = Math.PI;
@@ -115,6 +116,16 @@ function buildKit(id, sex) {
   kit.body = surface(32, 26, (u, v) => bodyPt(v * .996 + .002, u * PI * 2));
   kit.bodyMat = std({ map: paint(256, 256, (u, v) => L.body(v, absAng(u))) });
 
+  // ---- 絨羽（雛鳥）：身上一根根往後翹的短毛，輪廓才會毛茸茸 ----
+  if (L.fluff) {
+    const b = new Builder(), z = new V(), x = new V(), y = new V(), m = new THREE.Matrix4();
+    for (let k = 0; k < L.fluff; k++) {
+      const t = .05 + .87 * ((k + .5) / L.fluff), ang = k * 2.39996, c = Math.cos(ang), n = new V(Math.sin(ang), c, 0); if (t > .74 && c > .2) continue; // 後頸底下看不到
+      z.copy(n).multiplyScalar(.5).add(new V(0, -.12, -.8)).normalize(); x.crossVectors(n, z).normalize(); y.crossVectors(z, x);
+      m.makeBasis(x, y, z).setPosition(bodyPt(t, ang, .97)); b.feather(.085 + (k * 7 % 5) * .008, .05, q => mix(L.body(t, absAng(ang / PI / 2 % 1)), [1, 1, 1], q * .1), m, { seg: 3, tip: .7 });
+    } kit.fluff = b.build();
+  }
+
   // ---- 頸：上接頭、下埋進身體 ----
   const rb = R * (L.neckR ? L.neckR * 1.2 : .8), rt = hr * (L.neckR ? .82 : .9);
   kit.neck = surface(22, 10, (u, v) => {
@@ -217,7 +228,7 @@ function buildKit(id, sex) {
 
   // ---- 收合的翅膀：貼著身體的水滴形殼 ----
   const wingPt = s => (u, v) => {
-    const t = .84 - u * (1.02 + (L.tail.len > .5 ? .06 : 0)), w = .34 * Math.pow(Math.sin(PI * Math.pow(Math.min(1, u * .97 + .03), .55)), .75);
+    const t = .84 - u * (1.02 + (L.tail.len > .5 ? .06 : 0)) * (L.wingK || 1), w = .34 * Math.pow(Math.sin(PI * Math.pow(Math.min(1, u * .97 + .03), .55)), .75);
     const ac = .43 - u * .23, ang = (ac + (v - .5) * w * 1.35) * PI, tt = Math.max(t, .02), base = Math.max(rad(tt), R * .36);
     const lift = base * (1.02 + .1 * Math.sin(PI * v)), c = Math.cos(ang);
     return new V(s * Math.sin(ang) * lift * .95, c * lift + .12 * (t - .5), t - .5);
@@ -270,12 +281,12 @@ function modelLength(head, crest, parts) {
 }
 
 export function createBird(id, variant = 'adult') {
-  const kit = buildKit(id, ['female', 'juvenile'].includes(variant) && LOOKS[id][variant] ? variant : 'male'), { L } = kit, { R, hr } = L;
+  const kit = buildKit(id, ['female', 'juvenile', 'chick'].includes(variant) && LOOKS[id][variant] ? variant : 'male'), { L } = kit, { R, hr } = L;
   const root = new THREE.Group(), pose = new THREE.Group(), body = new THREE.Group(), neck = new THREE.Group(), head = new THREE.Group();
   const mesh = (g, m, parent, shadow = true) => { const o = new THREE.Mesh(g, m); o.castShadow = shadow; o.receiveShadow = shadow; parent.add(o); return o; };
   const hip = L.leg + R * .86;
   root.scale.setScalar(kit.scale); root.add(pose); pose.add(body); body.position.y = hip;
-  const torso = mesh(kit.body, kit.bodyMat, body);
+  const torso = mesh(kit.body, kit.bodyMat, body); if (kit.fluff) mesh(kit.fluff, kit.vcMat, body, false);
   neck.position.set(0, .09, .27); body.add(neck);
   const neckMesh = mesh(kit.neck, kit.neckMat, neck); neck.add(head);
   mesh(kit.head, kit.headMat, head); mesh(kit.hard, kit.hardMat, head, false); const eyes = mesh(kit.eyes, kit.eyeMat, head, false), glint = mesh(kit.glint, kit.glintMat, head, false);

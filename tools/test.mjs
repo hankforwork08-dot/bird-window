@@ -1,6 +1,6 @@
 /**
  * 端對端自我測試：npm test。模擬電腦、手機直式轉橫式、離線等情境（需要 Chrome 與 npm install）
- * 用法：node tools/test.mjs [photo|save|desktop|mobile|offline|guide|bath|huddle|ripple|feats] [截圖資料夾]
+ * 用法：node tools/test.mjs [photo|save|desktop|mobile|offline|guide|bath|huddle|brood|ripple|feats] [截圖資料夾]
  */
 import fs from 'node:fs'; import { serve, launch, localCdn } from './browser.mjs';
 const only = process.argv[2] || 'all', shots = process.argv[3]; let fail = 0; const ok = (n, v, x = '') => { console.log(v ? '✓' : '✗', n, x); if (!v) fail++; };
@@ -83,6 +83,24 @@ const T = {
         if (done) out.full++; out.slow = Math.max(out.slow, done);
       } B.perches = all; B.stop(); B.resume(); return out; });
     ok('斑文鳥：同一根枝條上最後擠成一團', r.full === 10, JSON.stringify(r)); ok('斑文鳥：是一小步一小步跳過去的', r.hops > 60 && r.jump < .09); ok('斑文鳥：身體貼著，但沒有疊在一起', r.near > .7 && r.far < 1); ok('斑文鳥：跳的時候都在枝條上', r.float === 0); clean('擠在一起', p); await c.close();
+  },
+  /** 帶雛鳥：深山竹雞、竹雞、紅冠水雞登場時都有兩三隻雛鳥跟著，一起離開，沒有落單或留下 */
+  async brood() {
+    await Promise.all([['alpine', 'hillpartridge'], ['foothill', 'bamboopartridge'], ['stream', 'moorhen']].map(async ([at, id]) => {
+      const [c, p] = await open({ viewport: { width: 640, height: 360 } }); await p.click(`#place [data-s=${at}]`); await p.waitForFunction(at => birdWindow.scene === at && document.getElementById('load').classList.contains('done'), at, { timeout: 60000 });
+      const r = await p.evaluate(id => {
+        const { engine: e, birds: B } = birdWindow, out = { zh: '', kids: [], late: 0, far: 0, air: 0, jump: 0, sung: 0, stay: 0, stuck: 0, lone: 0, trail: 0, steps: 0, slept: 0 }; e.pause(true);
+        for (const t of ['清晨', '清晨', '清晨', '黃昏', '黃昏', '黃昏', ...(id === 'moorhen' ? ['夜晚'] : [])]) {
+          e.time.hold(t); B.stop(); B.resume(); const mom = B.spawn(id), last = new Map(); out.zh = mom.info.zh; let gone = 0, most = 0;
+          for (let i = 0; i < 400 * 20; i++) {
+            B.tick = 99; if (mom.flock.left < 1 && i < 90 * 20) mom.flock.left = 1; B.update(.05); const K = B.birds.filter(b => b.mom === mom); most = Math.max(most, K.length); if (i === 12 * 20 && !mom.gone && K.length < 2) out.late++;
+            for (const k of K) { const d = Math.hypot(k.pos.x - mom.pos.x, k.pos.z - mom.pos.z), q = last.get(k); if (!mom.gone && i > 300) out.far = Math.max(out.far, d); if (q) out.jump = Math.max(out.jump, Math.hypot(k.pos.x - q.x, k.pos.z - q.z)); last.set(k, { x: k.pos.x, z: k.pos.z });
+              if (Math.abs(k.pos.y - (k.swimming ? k.floatY() : B.place.heightAt(k.pos.x, k.pos.z))) > .07) out.air++; if (k.action?.voiced) out.sung++; if (k.asleep) out.slept++; if (mom.walkTo && !mom.leaving && !mom.swimming) { out.steps++; if (d < 1.1) out.trail++; } }
+            if (mom.gone) { gone ||= i; if (!K.length) { out.stay = Math.max(out.stay, (i - gone) / 20); break; } if (i - gone > 20 * 20) { out.stuck++; break; } }
+          } out.kids.push(most); if (!mom.gone) out.lone++;
+        } B.stop(); return out; }, id), info = JSON.stringify(r);
+      ok(`${r.zh}：每次都帶兩三隻雛鳥`, r.kids.every(n => n === 2 || n === 3) && !r.late, info); ok(`${r.zh}：雛鳥跟得上，沒有落單`, r.far < 2.2 && r.trail / r.steps > .95); ok(`${r.zh}：雛鳥腳踩實地、不瞬移`, !r.air && r.jump < .12); ok(`${r.zh}：雛鳥不發出成鳥的叫聲`, !r.sung); ok(`${r.zh}：跟著親鳥離開，沒有留下來`, !r.stuck && !r.lone && r.stay < 12); if (id === 'moorhen') ok('紅冠水雞：夜裡雛鳥靠著睡', r.slept > 100); clean(r.zh, p); await c.close();
+    }));
   },
   /** 漣漪：海邊最多鳥的黃昏與夜晚，每一圈都要自己散掉，不能散到一半被新的搶走 */
   async ripple() {

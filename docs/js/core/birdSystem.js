@@ -9,6 +9,7 @@ import { ACTIONS } from './behaviors.js';
 import { EVENTS } from './events.js';
 import { BATH } from './bath.js';
 import { HUDDLE } from './huddle.js';
+import { BROOD } from './brood.js';
 import { rand, randInt, pick, weighted } from './util.js';
 const V = THREE.Vector3, VISIT = /predator|fisher|soar/; // 過境的猛禽不算進同時種類數
 
@@ -22,7 +23,7 @@ export class BirdSystem {
   stop() { this.active = false; this.queue.length = 0; for (const b of this.birds) { b.release(); this.engine.scene.remove(b.obj); } this.birds = []; this.hawk = this.osprey = this.wave = this.mobbed = null; if (this.foggy) this.clearFog(); }
   resume() { this.active = true; this.pause = 0; this.tick = this.rules.tick; this.guard = this.quiet = 0; this.waveIn = this.bathIn = undefined; }
   get period() { return this.engine.time.period; }
-  count(id) { return this.birds.filter(b => b.id === id && !b.leaving).length; }
+  count(id) { return this.birds.filter(b => b.id === id && !b.leaving && !b.mom).length; }
   species() { return new Set(this.birds.filter(b => !b.leaving && !VISIT.test(b.rule.special)).map(b => b.id)); }
 
   /* ---------- 停棲點 ---------- */
@@ -30,7 +31,7 @@ export class BirdSystem {
   freePerch(homes, near, dist = 2.4, size = 0, rule = {}) {
     const bigs = rule.avoid || rule.shy ? this.birds.filter(b => b.rule.big && !b.leaving) : [], calm = p => !bigs.some(b => b.here.distanceTo(p) < 2.2);
     for (const h of [pick(homes), ...homes]) {
-      if (this.place.landKinds.includes(h)) { const k = h === 'path' ? 'ground' : h, sp = rule.space || .3; let q; for (let i = 0; i < 9; i++) { q = near && rand() < .8 ? this.place.groundPoint(k, near, 1.5) : this.place.groundPoint(h); if (near && q.y > this.place.heightAt(q.x, q.z) + .1) q = this.place.groundPoint(h); /* 同伴停在高處、底下沒有這種地面時，改到別處落地，不停在半空 */ if (calm(q) && !this.birds.some(b => !b.leaving && b.here.distanceTo(q) < sp)) break; } return { pos: q, kind: h }; }
+      if (this.place.landKinds.includes(h)) { const k = h === 'path' ? 'ground' : h, sp = rule.space || .3; let q; for (let i = 0; i < 9; i++) { q = near && rand() < .8 ? this.place.groundPoint(k, near, 1.5) : this.place.groundPoint(h); if (near && q.y > this.place.heightAt(q.x, q.z) + .1) q = this.place.groundPoint(h); /* 同伴停在高處、底下沒有這種地面時，改到別處落地，不停在半空 */ if (calm(q) && !this.birds.some(b => !b.leaving && !b.mom && b.here.distanceTo(q) < sp)) break; } return { pos: q, kind: h }; }
       if (h === 'water') { let q; for (let i = 0; i < 9; i++) { q = this.place.water.point(near && rand() < .9 ? near : null); if (calm(q) && !this.birds.some(b => !b.leaving && b.here.distanceTo(q) < .6)) break; } return { pos: q, kind: h }; }
       let c = this.perches.filter(p => !p.bird && this.match(p, h) && calm(p.pos) && !this.squeezed(p, size)); if (size > .3) c = c.filter(p => !this.perches.some(q => q !== p && q.bird && q.pos.distanceTo(p.pos) < size * .55));
       if (near) { const n = c.filter(p => p.pos.distanceTo(near) < dist); if (n.length) c = n; } if (c.length) return pick(c);
@@ -52,7 +53,7 @@ export class BirdSystem {
     const W = this.place.water, settled = q => this.settled(q, lead);
     if (r.enter === 'swim') { b.swimming = true; b.dest = { kind: 'water' }; b.pos.copy(W.gate()); b.pos.x += flock.birds.length * .5; b.yaw = 1.4; b.swim(); b.later(3, () => settled(b)); return b; }
     if (r.enter === 'dive') { b.swimming = true; b.dest = { kind: 'water' }; b.pos.copy(W.point()); b.submerge({ enter: true }); b.later(4.5, () => settled(b)); return b; }
-    if (r.enter === 'cover') { const q = this.freePerch(r.home, null, 0, b.size, r).pos, c = this.place.cover.reduce((m, p) => p.distanceTo(q) < m.distanceTo(q) ? p : m); let g = this.place.groundPoint(pick(r.home), c, 1.3); if (g.distanceTo(c) > 2.2 || g.distanceTo(c) < .3) g = q; if (lead) g = this.place.groundPoint(pick(r.ground || r.home), lead.pos, r.near || 1.5); b.dest = { kind: r.home[0] }; b.onGround = true; b.pos.copy(c); b.yaw = Math.atan2(g.x - c.x, g.z - c.z); b.go(g, 1.8, settled); return b; }
+    if (r.enter === 'cover') { const q = this.freePerch(r.home, null, 0, b.size, r).pos, c = this.place.cover.reduce((m, p) => p.distanceTo(q) < m.distanceTo(q) ? p : m); let g = this.place.groundPoint(pick(r.home), c, 1.3); if (g.distanceTo(c) > 2.2 || g.distanceTo(c) < .3) g = q; if (lead) g = this.place.groundPoint(pick(r.ground || r.home), lead.pos, r.near || 1.5); b.dest = { kind: r.home[0] }; b.onGround = true; b.pos.copy(c); b.yaw = Math.atan2(g.x - c.x, g.z - c.z); b.go(g, 1.8, settled); if (!lead) this.hatch(b); return b; }
     if (r.airShare && flock.birds.length % 2 === 0 && rand() < r.airShare * 2) return this.aloft(b, flock.birds.length);
     let d; if (r.home[0] === 'trunk') { const f = this.place.trunk.face, h = r.headDown ? rand(.5, .6) : rand(.3, .38), a = f === undefined ? rand(-.35, .7) : f + rand(-.5, .5), q = this.place.trunk.at(h, a); d = { kind: 'trunk', pos: q.pos.clone().addScaledVector(q.n, b.cling), h, a }; }
     else { const H = r.homes?.[this.period] || r.home; d = this.freePerch(flock.night ? r.sleepHome || (H.some(h => !this.place.landKinds.includes(h)) ? H.filter(h => !this.place.landKinds.includes(h)) : H) : H, lead?.here || near, r.near || 2.6, b.size, r) || { pos: this.place.groundPoint(), kind: 'ground' }; }
@@ -84,7 +85,7 @@ export class BirdSystem {
     if ((b === b.flock.birds.find(q => q.air) && (A.c = (A.c ?? 2.5) - dt) <= 0)) { A.c = rand(4, 7); this.voice?.call(b); } b.apply();
   }
   /* ---------- 離開 ---------- */
-  leave(b, delay = 0, panic = false) { if (b.leaving) return; b.leaving = true; const x = b.rule.exit, go = () => { if (b.gone || b.air) return; if (b.rule.special === 'fisher') return; b.asleep = b.scripted = false; b.walkDone = null; if (b.sub && x !== 'dive') { b.sub = null; b.sink = 0; b.obj.visible = true; } if (x === 'dive') return b.sub ? void (b.sub.exit = true, b.scripted = true) : b.submerge({ exit: true }); if (x === 'cover') return b.hide(b.scare, panic || b.scare ? 4.2 : 2); if (b.swimming && !panic && x === 'swim') { b.exitSwim = true; b.action = null; b.swimTo = this.place.water.gate(); return; } if (b.swimming) b.ripple(b.size, .8, true); b.swimming = false; b.hop = b.climbTo = b.swimTo = null; if (x === 'low') { const s = b.pos.x > 0 ? 1 : -1; return b.fly({ pos: new V(s * 13, this.place.G + .9, b.pos.z - 5), kind: 'gone' }, null, { speed: 9, arc: .12 }); } b.fly({ pos: b.rule.file && !panic ? (b.flock.out ||= this.gate(b.pos)) : this.gate(b.pos), kind: 'gone' }, null, { speed: panic ? 8 : 5.6 }); }; delay ? b.later(delay, go) : go(); }
+  leave(b, delay = 0, panic = false) { if (b.leaving || b.mom) return; /* 雛鳥跟著親鳥走 */ b.leaving = true; const x = b.rule.exit, go = () => { if (b.gone || b.air) return; if (b.rule.special === 'fisher') return; b.asleep = b.scripted = false; b.walkDone = null; if (b.sub && x !== 'dive') { b.sub = null; b.sink = 0; b.obj.visible = true; } if (x === 'dive') return b.sub ? void (b.sub.exit = true, b.scripted = true) : b.submerge({ exit: true }); if (x === 'cover') return b.hide(b.scare, panic || b.scare ? 4.2 : 2); if (b.swimming && !panic && x === 'swim') { b.exitSwim = true; b.action = null; b.swimTo = this.place.water.gate(); return; } if (b.swimming) b.ripple(b.size, .8, true); b.swimming = false; b.hop = b.climbTo = b.swimTo = null; if (x === 'low') { const s = b.pos.x > 0 ? 1 : -1; return b.fly({ pos: new V(s * 13, this.place.G + .9, b.pos.z - 5), kind: 'gone' }, null, { speed: 9, arc: .12 }); } b.fly({ pos: b.rule.file && !panic ? (b.flock.out ||= this.gate(b.pos)) : this.gate(b.pos), kind: 'gone' }, null, { speed: panic ? 8 : 5.6 }); }; delay ? b.later(delay, go) : go(); }
   leaveFlock(f, panic) { f.gone = true; f.birds.forEach((b, i) => this.leave(b, b.rule.file && !panic ? .01 + i * .8 : rand(.01, .45), panic)); }
   /** 全部驚飛 */
   scatter(reason, pause = this.rules.scatterPause) { this.queue.length = 0; this.wave = null; for (const b of this.birds) { if (b.flock) b.flock.gone = true; if (!VISIT.test(b.rule.special)) this.leave(b, rand(.01, .5), true); } this.pause = pause; this.on(reason); }
@@ -131,7 +132,7 @@ export class BirdSystem {
   shoo(b) { if (b.leaving || b.flying) return; const d = this.guard || rand() < .5 ? this.freePerch(['branch', 'fruit', 'low', ...b.rule.home.filter(h => h !== 'trunk')]) : null; if (d && d.pos.distanceTo(b.pos) > 1.5) b.fly(d); else if (!this.guard) this.leave(b, 0, true); }
   interact() {
     const still = this.birds.filter(b => !b.flying && !b.leaving && !b.scripted);
-    for (const b of still) if (b.rule.duet && b.action?.name === 'sing' && b.action.t < .6) for (const q of still) if (q !== b && q.id === b.id && !q.asleep && q.action?.name !== 'sing' && rand() < .5) q.next = 'sing';
+    for (const b of still) if (b.rule.duet && b.action?.name === 'sing' && b.action.t < .6) for (const q of still) if (q !== b && q.id === b.id && !q.mom && !q.asleep && q.action?.name !== 'sing' && rand() < .5) q.next = 'sing';
     for (const f of new Set(still.map(b => b.flock))) { const r = f && f.birds[0]?.rule; if (r?.wheel && !f.gone && !f.roost && (f.wheelIn = (f.wheelIn ?? rand(...r.wheel)) - .5) <= 0) { f.wheelIn = rand(...r.wheel); this.wheel(f); } }
     for (const f of new Set(still.map(b => b.flock))) { const r = f?.birds[0]?.rule; if (r?.file && !f.gone && !f.night && (f.fileIn = (f.fileIn ?? rand(...r.file)) - .5) <= 0) { f.fileIn = rand(...r.file); this.fileMove(f); } }
     const bigs = still.filter(b => b.rule.big);
@@ -168,14 +169,14 @@ export class BirdSystem {
 
   /** 使用者點名一種鳥（檢視用）：必要時請最早來的一群讓位，不觸發驚飛 */
   summon(id) {
-    const R = this.rules.birds[id]; if (R.special === 'predator') return this.predator(); if (R.special === 'fisher') { this.guard = 25; return this.fisher(id, R); } if (R.special === 'soar') { this.guard = 25; return this.soar(id, R); } if (this.rules.fog?.call.includes(id)) this.rollFog(); const have = this.birds.find(b => b.id === id && !b.leaving); if (have) { this.guard = 25; if (have.flock) have.flock.left = Math.max(have.flock.left, 25); if (have.air) this.voice?.call(have); else if (!have.asleep && !have.scripted) { have.next = this.voiceOf(have.rule); if (!have.flying) have.wait = Math.min(have.wait, .8); } return have; }
+    const R = this.rules.birds[id]; if (R.special === 'predator') return this.predator(); if (R.special === 'fisher') { this.guard = 25; return this.fisher(id, R); } if (R.special === 'soar') { this.guard = 25; return this.soar(id, R); } if (this.rules.fog?.call.includes(id)) this.rollFog(); const have = this.birds.find(b => b.id === id && !b.leaving && !b.mom); if (have) { this.guard = 25; if (have.flock) have.flock.left = Math.max(have.flock.left, 25); if (have.air) this.voice?.call(have); else if (!have.asleep && !have.scripted) { have.next = this.voiceOf(have.rule); if (!have.flying) have.wait = Math.min(have.wait, .8); } return have; }
     if (this.hawk) return null; const S = this.species(); if (S.size >= this.rules.maxSpecies) { const old = this.birds.find(b => !b.leaving); this.birds.filter(b => b.id === old.id).forEach(b => { b.flock.gone = true; this.leave(b); }); }
     this.pause = 0; this.guard = 25; this.tick = Math.max(this.tick, 6); const b = this.spawn(id); if (b) b.called = true; return b;
   }
   update(dt) {
     this.splash.update(dt, Math.min(1, this.engine.time.cur.hemi)); 
     for (const q of [...this.queue]) if ((q.t -= dt) <= 0) { this.queue.splice(this.queue.indexOf(q), 1); q.f(); }
-    this.updateFog(dt); this.updateWave(dt); this.updateBath(dt); this.updateHuddle(dt); this.quiet = Math.max(0, (this.quiet || 0) - dt);
+    this.updateFog(dt); this.updateWave(dt); this.updateBath(dt); this.updateHuddle(dt); this.updateBrood(dt); this.quiet = Math.max(0, (this.quiet || 0) - dt);
     this.guard = Math.max(0, (this.guard || 0) - dt); // 使用者點名後的一小段時間不觸發驚飛或老鷹
     if (this.pause > 0) this.pause -= dt; else if ((this.tick -= dt) <= 0) {
       this.tick = this.rules.tick;
@@ -194,4 +195,4 @@ export class BirdSystem {
   /** 目前畫面裡看得見的鳥，依離畫面中心近遠排序 */
   inView(cam) { const v = new V(), out = []; for (const b of this.birds) { b.center(v); const d = v.distanceTo(cam.position); v.project(cam); if (v.z > 1 || Math.abs(v.x) > .96 || Math.abs(v.y) > .96) continue; const size = b.size / (2 * d * Math.tan(cam.fov * Math.PI / 360)); out.push({ b, size, off: Math.hypot(v.x, v.y) }); } return out.sort((a, b) => a.off - b.off); }
 }
-Object.assign(BirdSystem.prototype, EVENTS, BATH, HUDDLE);
+Object.assign(BirdSystem.prototype, EVENTS, BATH, HUDDLE, BROOD);
