@@ -60,12 +60,13 @@ export function leafMat(map, sway = .03) {
 /** 收集樹幹管狀幾何 */
 export class Wood {
   constructor() { this.p = []; this.n = []; this.uv = []; this.i = []; }
-  tube(pts, r0, r1, seg = 14, rad = 9, flare = 0) {
+  /** flare 為根部外擴量，fall 越大收得越快 */
+  tube(pts, r0, r1, seg = 14, rad = 9, flare = 0, fall = 9) {
     const c = pts.getPointAt ? pts : new THREE.CatmullRomCurve3(pts), base = this.p.length / 3, fr = c.computeFrenetFrames(seg, false), len = c.getLength();
     for (let s = 0; s <= seg; s++) {
-      const k = s / seg, P = c.getPointAt(k), r = (r0 + (r1 - r0) * Math.pow(k, .85)) * (1 + flare * Math.exp(-k * 9)) * (s === seg ? .12 : 1); if (s === seg) P.addScaledVector(fr.tangents[s], r1 * .5);
+      const k = s / seg, P = c.getPointAt(k), r = (r0 + (r1 - r0) * Math.pow(k, .85)) * (1 + flare * Math.exp(-k * fall)) * (s === seg ? .12 : 1); if (s === seg) P.addScaledVector(fr.tangents[s], r1 * .5);
       for (let j = 0; j <= rad; j++) {
-        const a = j / rad * Math.PI * 2, n = fr.normals[s].clone().multiplyScalar(Math.cos(a)).addScaledVector(fr.binormals[s], Math.sin(a)), w = r * (1 + (flare ? .12 * Math.exp(-k * 7) * Math.sin(a * 5) : 0) + .04 * Math.sin(a * 3 + s));
+        const a = j / rad * Math.PI * 2, n = fr.normals[s].clone().multiplyScalar(Math.cos(a)).addScaledVector(fr.binormals[s], Math.sin(a)), w = r * (1 + (flare ? .12 * Math.exp(-k * fall * 7 / 9) * Math.sin(a * 5) : 0) + .04 * Math.sin(a * 3 + s));
         this.p.push(P.x + n.x * w, P.y + n.y * w, P.z + n.z * w); this.n.push(n.x, n.y, n.z); this.uv.push(j / rad * Math.max(1, Math.round(r0 * 5)), k * len * .7);
         if (s && j) { const q = base + s * (rad + 1) + j; this.i.push(q - rad - 2, q - rad - 1, q - 1, q - 1, q - rad - 1, q); }
       }
