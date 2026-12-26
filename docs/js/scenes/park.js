@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { seeded, smooth } from '../core/util.js';
 import { WIN } from '../core/window.js';
+import { createPond } from './pond.js';
 import { barkMat, leafTex, leafMat, canvasTex, softTex, Wood, Foliage, wind } from './flora.js';
 const V = THREE.Vector3, v3 = (x, y, z) => new V(x, y, z);
 export const G = -1.0; // 地面高度
@@ -42,20 +43,9 @@ export function createParkScene({ low = false } = {}) {
     const p = [], uv = [], ix = [], N = 120, t = v3(); for (let i = 0; i <= N; i++) { const P = path.getPointAt(i / N); path.getTangentAt(i / N, t); const nx = -t.z, nz = t.x; for (const s of [-1, 1]) { p.push(P.x + nx * s * PW, G + .012, P.z + nz * s * PW); uv.push((s + 1) / 2, i / N * 14); } if (i) { const a = i * 2; ix.push(a - 2, a - 1, a, a, a - 1, a + 1); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); add(g, new THREE.MeshStandardMaterial({ map: tex, roughness: .92, side: THREE.DoubleSide }), false); }
 
-  /* ---------- 湖（反射天色＋細波） ---------- */
-  const wu = { sky: { value: new THREE.Color() }, deep: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, t: wind };
-  { const s = new THREE.Shape(); for (let i = 0; i <= 60; i++) { const a = i / 60 * Math.PI * 2, r = lake.r(-a); s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r * lake.rx, Math.sin(a) * r * lake.rz); }
-    const g = new THREE.ShapeGeometry(s, 4); g.rotateX(-Math.PI / 2);
-    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: wu, vertexShader: 'varying vec3 w; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }',
-      fragmentShader: `varying vec3 w; uniform vec3 sky,deep,sunC; uniform float t;
-        void main(){ float a=sin(w.x*3.1+w.z*9.+t*1.1)+sin(w.x*-2.3+w.z*14.-t*1.6)+sin(w.x*7.+w.z*5.+t*.8); float k=.62+.12*a*(.45+.55*sin(w.x*.9+sin(w.z*1.7+t*.3)*2.));
-        vec3 c=mix(deep,sky,clamp(k,0.,1.)); c+=sunC*smoothstep(2.35,2.9,a)*.35; gl_FragColor=vec4(c,1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-        }` })); m.position.copy(lake.c); group.add(m);
-    // 岸邊石與水草
-    const rock = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.3, 1), new THREE.MeshStandardMaterial({ color: 0x8d897c, roughness: 1 }), 34), o = new THREE.Object3D();
-    for (let i = 0; i < 34; i++) { const a = i / 34 * 6.283 + R() * .1, r = lake.r(a) * 1.02; o.position.set(lake.c.x + Math.cos(a) * r * lake.rx, G, lake.c.z + Math.sin(a) * r * lake.rz); o.scale.set(.7 + R(), .4 + R() * .5, .7 + R()); o.rotation.y = R() * 6; o.updateMatrix(); rock.setMatrixAt(i, o.matrix); } group.add(rock); }
+  /* ---------- 池塘（pond.js） ---------- */
+  const pond = createPond({ lake: { ...lake, has: inLake }, ground: G, low }); group.add(pond.group);
+  for (let i = 0; i < 170; i++) R(); // 舊版岸石用掉的亂數，照樣跳過，樹木花草才會留在原位
 
   /* ---------- 樹 ---------- */
   const bark = barkMat(R, '#75685a'), bark2 = barkMat(R, '#5f5143'), wood = new Wood(), wood2 = new Wood();
@@ -189,5 +179,5 @@ export function createParkScene({ low = false } = {}) {
   const amb = new THREE.Color();
   const water = { y: lake.c.y, over: (x, z) => inLake(x, z), gate: () => v3(lake.c.x - lake.rx * .55, lake.c.y, lake.c.z - .6), point() { for (let i = 0; i < 20; i++) { const x = lake.c.x + (.1 + Math.random() * .7) * lake.rx, z = lake.c.z + (Math.random() * 1.2 - .45) * lake.rz; if (inLake(x, z, .84)) return v3(x, lake.c.y, z); } return lake.c.clone(); } };
   return { id: 'park', shade: { kind: 'broad', cover: .45 }, group, perches, groundPoint, trunk, water, landKinds: ['ground', 'path'], heightAt: () => G + .015, G,
-    update(T, time) { wind.value = time; wu.sky.value.copy(T.hor).lerp(T.zen, .45); wu.deep.value.copy(T.hill).multiplyScalar(.55); wu.sunC.value.copy(T.glow); lampL.intensity = T.lamp * 14; bulb.color.setRGB(.75, .75, .7).lerp(amb.setRGB(3, 2.1, 1.1), T.lamp); haloM.opacity = T.lamp * .75; } };
+    update(T, time) { wind.value = time; pond.update(T, time); lampL.intensity = T.lamp * 14; bulb.color.setRGB(.75, .75, .7).lerp(amb.setRGB(3, 2.1, 1.1), T.lamp); haloM.opacity = T.lamp * .75; } };
 }
