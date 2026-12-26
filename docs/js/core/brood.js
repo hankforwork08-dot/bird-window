@@ -10,7 +10,7 @@ import { rand, randInt, pick, clamp } from './util.js';
 const STEP = .04, KEEP = 90, CHICK = { brood: null, duet: false, callFirst: false, shy: false, nod: 0, flick: 0, space: .1, tempo: [.15, .9] };
 const flat = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 /** 第 i 隻雛鳥該離親鳥多遠（沿著腳印） */
-const slot = (mom, size, i) => mom.size * .55 + size * (.35 + i * 1.15);
+const slot = (mom, size, i) => mom.size * .55 + size * (.4 + i * 1.5);
 
 export const BROOD = {
   /** 帶頭的成鳥登場時呼叫：雛鳥等牠走出一段路，再一隻一隻從同一個地方鑽出來 */
