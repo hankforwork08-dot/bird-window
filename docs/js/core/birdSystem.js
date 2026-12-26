@@ -8,6 +8,7 @@ import { Splash } from './splash.js';
 import { ACTIONS } from './behaviors.js';
 import { EVENTS } from './events.js';
 import { BATH } from './bath.js';
+import { HUDDLE } from './huddle.js';
 import { rand, randInt, pick, weighted } from './util.js';
 const V = THREE.Vector3, VISIT = /predator|fisher|soar/; // 過境的猛禽不算進同時種類數
 
@@ -31,7 +32,7 @@ export class BirdSystem {
     for (const h of [pick(homes), ...homes]) {
       if (this.place.landKinds.includes(h)) { const k = h === 'path' ? 'ground' : h, sp = rule.space || .3; let q; for (let i = 0; i < 9; i++) { q = near && rand() < .8 ? this.place.groundPoint(k, near, 1.5) : this.place.groundPoint(h); if (near && q.y > this.place.heightAt(q.x, q.z) + .1) q = this.place.groundPoint(h); /* 同伴停在高處、底下沒有這種地面時，改到別處落地，不停在半空 */ if (calm(q) && !this.birds.some(b => !b.leaving && b.here.distanceTo(q) < sp)) break; } return { pos: q, kind: h }; }
       if (h === 'water') { let q; for (let i = 0; i < 9; i++) { q = this.place.water.point(near && rand() < .9 ? near : null); if (calm(q) && !this.birds.some(b => !b.leaving && b.here.distanceTo(q) < .6)) break; } return { pos: q, kind: h }; }
-      let c = this.perches.filter(p => !p.bird && this.match(p, h) && calm(p.pos)); if (size > .3) c = c.filter(p => !this.perches.some(q => q !== p && q.bird && q.pos.distanceTo(p.pos) < size * .55));
+      let c = this.perches.filter(p => !p.bird && this.match(p, h) && calm(p.pos) && !this.squeezed(p, size)); if (size > .3) c = c.filter(p => !this.perches.some(q => q !== p && q.bird && q.pos.distanceTo(p.pos) < size * .55));
       if (near) { const n = c.filter(p => p.pos.distanceTo(near) < dist); if (n.length) c = n; } if (c.length) return pick(c);
     } return null;
   }
@@ -174,7 +175,7 @@ export class BirdSystem {
   update(dt) {
     this.splash.update(dt, Math.min(1, this.engine.time.cur.hemi)); 
     for (const q of [...this.queue]) if ((q.t -= dt) <= 0) { this.queue.splice(this.queue.indexOf(q), 1); q.f(); }
-    this.updateFog(dt); this.updateWave(dt); this.updateBath(dt); this.quiet = Math.max(0, (this.quiet || 0) - dt);
+    this.updateFog(dt); this.updateWave(dt); this.updateBath(dt); this.updateHuddle(dt); this.quiet = Math.max(0, (this.quiet || 0) - dt);
     this.guard = Math.max(0, (this.guard || 0) - dt); // 使用者點名後的一小段時間不觸發驚飛或老鷹
     if (this.pause > 0) this.pause -= dt; else if ((this.tick -= dt) <= 0) {
       this.tick = this.rules.tick;
@@ -185,7 +186,7 @@ export class BirdSystem {
     if ((this.think = (this.think || 0) - dt) <= 0) { this.think = .5; this.interact(); }
     for (const b of this.birds) {
       if (b.rule.restless && !b.air && !b.leaving && !b.flying && !b.asleep && (b.restIn = (b.restIn ?? rand(...b.rule.restless)) - dt) <= 0) { b.restIn = rand(...b.rule.restless); const d = this.freePerch(b.rule.home, null, 0, b.size, b.rule), s = pick([-1, 1]); if (d) { if (d.kind === 'water') { d.pos.y -= b.rig.hip * b.rig.scale * .4; } b.fly(d, null, { path: [new V(s * rand(2, 4), rand(.8, 2.4), -10), new V(-s * rand(1, 4), rand(1, 2.8), -15)], speed: 5 }); } }
-      if (!b.leaving && !b.flying && !b.asleep && !b.scripted && !b.trunkMode && (!b.swimming || b.rule.haul) && b.rule.move && b.action?.name !== 'stab' && (b.moveIn -= dt) <= 0 && !b.hop) { b.moveIn = rand(...b.rule.move); const alt = b.rule.alt && b.onGround && rand() < .55; const d = alt ? this.freePerch([b.rule.alt]) : this.freePerch(b.rule.homes?.[this.period] || b.rule.home, b.rule.special === 'social' || b.rule.ground ? null : b.pos, 2.8, b.size, b.rule); if (d) { if (d.kind === 'water') { d.pos = d.pos.clone(); d.pos.y -= b.rig.hip * b.rig.scale * .4; } b.swimTo = null; b.fly(d, q => this.crowdCheck(q)); } }
+      if (!b.leaving && !b.flying && !b.asleep && !b.scripted && !b.trunkMode && (!b.swimming || b.rule.haul) && b.rule.move && b.action?.name !== 'stab' && (b.moveIn -= b.huddle ? dt * .35 : dt) <= 0 && !b.hop) { b.moveIn = rand(...b.rule.move); const alt = b.rule.alt && b.onGround && rand() < .55; const d = alt ? this.freePerch([b.rule.alt]) : this.freePerch(b.rule.homes?.[this.period] || b.rule.home, b.rule.special === 'social' || b.rule.ground ? null : b.pos, 2.8, b.size, b.rule); if (d) { if (d.kind === 'water') { d.pos = d.pos.clone(); d.pos.y -= b.rig.hip * b.rig.scale * .4; } b.swimTo = null; b.fly(d, q => this.crowdCheck(q)); } }
       b.update(dt);
     }
     if (this.birds.some(b => b.gone)) this.birds = this.birds.filter(b => { if (b.gone) { b.release(); this.engine.scene.remove(b.obj); if (b.flock) b.flock.birds = b.flock.birds.filter(q => q !== b); } return !b.gone; });
@@ -193,4 +194,4 @@ export class BirdSystem {
   /** 目前畫面裡看得見的鳥，依離畫面中心近遠排序 */
   inView(cam) { const v = new V(), out = []; for (const b of this.birds) { b.center(v); const d = v.distanceTo(cam.position); v.project(cam); if (v.z > 1 || Math.abs(v.x) > .96 || Math.abs(v.y) > .96) continue; const size = b.size / (2 * d * Math.tan(cam.fov * Math.PI / 360)); out.push({ b, size, off: Math.hypot(v.x, v.y) }); } return out.sort((a, b) => a.off - b.off); }
 }
-Object.assign(BirdSystem.prototype, EVENTS, BATH);
+Object.assign(BirdSystem.prototype, EVENTS, BATH, HUDDLE);
