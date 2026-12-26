@@ -1,6 +1,6 @@
 /**
  * 端對端自我測試：npm test。模擬電腦、手機直式轉橫式、離線等情境（需要 Chrome 與 npm install）
- * 用法：node tools/test.mjs [photo|save|desktop|mobile|offline|guide|bath|feats] [截圖資料夾]
+ * 用法：node tools/test.mjs [photo|save|desktop|mobile|offline|guide|bath|ripple|feats] [截圖資料夾]
  */
 import fs from 'node:fs'; import { serve, launch, localCdn } from './browser.mjs';
 const only = process.argv[2] || 'all', shots = process.argv[3]; let fail = 0; const ok = (n, v, x = '') => { console.log(v ? '✓' : '✗', n, x); if (!v) fail++; };
@@ -70,6 +70,12 @@ const T = {
     const [c, p] = await open({ viewport: { width: 640, height: 360 } }), go = async id => { await p.click(`#place [data-s=${id}]`); await p.waitForFunction(id => birdWindow.scene === id && document.getElementById('load').classList.contains('done'), id, { timeout: 60000 }); };
     await go('city'); const d = await p.evaluate(() => { const { engine: e, birds: B } = birdWindow; e.pause(true); e.time.hold('白天'); let n = 0, out = 0; const air = new Set(); const f = B.splash.dust; B.splash.dust = q => { n++; if (birdWindow.birds.place.zone(q.x, q.z) !== 'sandpit') out++; }; for (let i = 0; i < 1200 * 20; i++) { B.update(.05); for (const b of B.birds) if (b.onGround && !b.flying && !b.hop && !b.leaving && b.pos.y > B.place.heightAt(b.pos.x, b.pos.z) + .12) air.add(b); } B.splash.dust = f; return [n, out, air.size]; }); ok('都市：地面的鳥沒有停在半空', d[2] === 0, String(d[2])); ok('都市：沙浴都在沙坑裡', d[0] > 0 && d[1] === 0, d.join());
     await go('highmtn'); const w = await p.evaluate(() => { const { engine: e, birds: B } = birdWindow; e.pause(true); e.time.hold('白天'); const S = new Set(), dry = new Set(); let wrong = 0; for (let i = 0; i < 600 * 20; i++) { B.update(.05); for (const b of B.birds) { if (b.action?.name === 'bathe') { S.add(b); if (!b.bath || Math.hypot(b.pos.x - B.place.pool.c.x, b.pos.z - B.place.pool.c.z) > .3) wrong++; } if (S.has(b) && !b.bath) dry.add(b); } } return [S.size, [...S].filter(b => !dry.has(b) && !b.leaving && !b.gone && !(b.bath && b.age - b.bathedAt < 40)).length, wrong, dry.size, [...new Set([...S].map(b => b.info.zh))].join('、')]; }); ok('高山：小型鳥進水池洗澡', w[0] > 3 && w[1] === 0 && w[2] === 0 && w[3] > w[0] / 2, w.join()); clean('洗澡', p); await c.close();
+  },
+  /** 漣漪：海邊最多鳥的黃昏與夜晚，每一圈都要自己散掉，不能散到一半被新的搶走 */
+  async ripple() {
+    const [c, p] = await open({ viewport: { width: 640, height: 360 } }); await p.click('#place [data-s=seaside]'); await p.waitForFunction(() => birdWindow.scene === 'seaside' && document.getElementById('load').classList.contains('done'), null, { timeout: 60000 });
+    for (const t of ['黃昏', '夜晚']) { const [made, cut, most, n] = await p.evaluate(t => { const { engine: e, birds: B } = birdWindow, S = B.splash, ring = S.ring; e.pause(true); B.stop(); B.resume(); e.time.hold(t); let made = 0, cut = 0, most = 0; S.ring = function (...a) { const was = this.rings.map(r => r.t), last = this.ringMesh.count; ring.apply(this, a); made++; if (this.rings.some((r, i) => r.t === 0 && was[i] > 0 && was[i] < 1.7)) cut++; most = Math.max(most, last); }; for (let i = 0; i < 1200 * 20; i++) B.update(.05); delete S.ring; return [made, cut, most, S.rings.length]; }, t); ok(`漣漪：海邊${t}，每一圈都完整散開`, made > 100 && !cut, `${made} 圈，同時最多 ${most}/${n}`); }
+    clean('漣漪', p); await c.close();
   },
   /** 成就：每個動作都等牠自然做出來再拍，另外確認早一點、晚一點拍也算 */
   async feats() {

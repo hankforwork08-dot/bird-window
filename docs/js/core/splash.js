@@ -1,12 +1,19 @@
 /** 水花與漣漪：固定數量的漣漪圈與水滴重複使用，不會越積越多 */
 import * as THREE from 'three';
+const LIFE = 1.7, M = new THREE.Matrix4(); // 一圈漣漪從出現到散掉的秒數
 export class Splash {
-  constructor(n = 14) {
-    this.group = new THREE.Group(); this.i = 0; this.k = 0; const g = new THREE.RingGeometry(.8, 1, 36); g.rotateX(-Math.PI / 2);
-    this.rings = Array.from({ length: n }, () => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); m.visible = false; m.renderOrder = 3; this.group.add(m); return { m, t: 9, s: 1 }; });
+  /** n 要大於同時存在的漣漪數：夜裡一群琵鷺邊走邊掃水，會同時有七十幾圈。所有漣漪合成一次繪製，數量多也不拖慢手機 */
+  constructor(n = 96) {
+    this.group = new THREE.Group(); this.k = 0; const g = new THREE.RingGeometry(.8, 1, 36); g.rotateX(-Math.PI / 2);
+    this.rings = Array.from({ length: n }, () => ({ p: new THREE.Vector3(), t: LIFE, s: 1, o: 0 }));
+    this.fade = new THREE.InstancedBufferAttribute(new Float32Array(n), 1).setUsage(THREE.DynamicDrawUsage); g.setAttribute('fade', this.fade);
+    const rm = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false }); // 每一圈各自的透明度
+    rm.onBeforeCompile = s => { s.vertexShader = 'attribute float fade; varying float vFade;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade = fade;'); s.fragmentShader = 'varying float vFade;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a *= vFade;'); };
+    const m = this.ringMesh = new THREE.InstancedMesh(g, rm, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; m.renderOrder = 3; this.group.add(m);
     const d = new THREE.SphereGeometry(.016, 6, 5), dm = new THREE.MeshBasicMaterial({ color: 0xe8f4f6, transparent: true, opacity: .85 }); this.drops = Array.from({ length: 24 }, () => { const m = new THREE.Mesh(d, dm); m.visible = false; this.group.add(m); return { m, t: 9, v: new THREE.Vector3() }; });
   }
-  ring(p, y, s = .3, o = .4) { const r = this.rings[this.i++ % this.rings.length]; r.t = 0; r.s = s; r.o = o; r.m.position.set(p.x, y + .012, p.z); r.m.visible = true; }
+  /** 用已經散掉的那一圈；萬一全都還在，就用最淡、最接近散掉的，不搶剛出現的 */
+  ring(p, y, s = .3, o = .4) { const r = this.rings.reduce((a, b) => b.t > a.t ? b : a); r.t = 0; r.s = s; r.o = o; r.p.set(p.x, y + .012, p.z); }
   burst(p, y, s = 1) { this.ring(p, y, .4 * s, .7); this.ring(p, y, .22 * s, .8); for (let i = 0; i < 12; i++) { const d = this.drops[this.k++ % this.drops.length], a = Math.random() * 6.28, r = .3 + Math.random() * .5; d.t = 0; d.y = y; d.m.position.set(p.x, y + .02, p.z); d.m.scale.setScalar(.6 + Math.random()); d.v.set(Math.cos(a) * r * s, (1 + Math.random() * 1.1) * Math.sqrt(s), Math.sin(a) * r * s); d.m.visible = true; } }
   /** 扒開的落葉 */
   litter(p) { this.lv ||= Array.from({ length: 14 }, (_, i) => { const m = new THREE.Mesh(new THREE.CircleGeometry(.035, 5), new THREE.MeshLambertMaterial({ color: [0x7a5530, 0x94693a, 0x5a3f26][i % 3], side: THREE.DoubleSide })); m.scale.set(1.5, .7, 1); m.visible = false; this.group.add(m); return { m, v: new THREE.Vector3(), t: 9 }; }); for (let i = 0; i < 3; i++) { const l = this.lv[this.li = ((this.li || 0) + 1) % 14]; l.t = 0; l.y = p.y; l.m.visible = true; l.m.position.copy(p); l.v.set((Math.random() - .5) * .9, .5 + Math.random() * .5, (Math.random() - .5) * .9); } }
@@ -27,7 +34,8 @@ export class Splash {
     for (const d of this.gv || []) if (d.m.visible) { d.v.y -= 6 * dt; d.m.position.addScaledVector(d.v, dt); if (d.m.position.y < d.y) d.m.visible = false; }
     for (const d of this.sv || []) if (d.m.visible) { d.v.y -= 5 * dt; d.m.position.addScaledVector(d.v, dt); if (d.m.position.y < d.y) d.m.visible = false; }
     for (const l of this.lv || []) if (l.m.visible) { l.t += dt; if (l.m.position.y > l.y || l.v.y > 0) { l.v.y -= 2.6 * dt; l.m.position.addScaledVector(l.v, dt); l.m.rotation.set(l.t * 5, l.t * 4, l.t * 3); } else l.m.rotation.set(-1.5, 0, l.t * .01); if (l.t > 4) l.m.visible = false; }
-    for (const r of this.rings) if (r.m.visible) { r.t += dt; const k = r.t / 1.7; if (k >= 1) r.m.visible = false; r.m.scale.setScalar(r.s * (.2 + k * 1.5)); r.m.material.opacity = r.o * (1 - k) * light; }
+    let n = 0; for (const r of this.rings) if (r.t < LIFE) { r.t += dt; const k = r.t / LIFE; if (k >= 1) continue; const z = r.s * (.2 + k * 1.5); this.ringMesh.setMatrixAt(n, M.makeScale(z, z, z).setPosition(r.p)); this.fade.setX(n++, r.o * (1 - k) * light); }
+    this.ringMesh.count = n; if (n) this.ringMesh.instanceMatrix.needsUpdate = this.fade.needsUpdate = true;
     for (const d of this.drops) if (d.m.visible) { d.t += dt; d.v.y -= 6.5 * dt; d.m.position.addScaledVector(d.v, dt); if (d.m.position.y < d.y) d.m.visible = false; }
   }
 }
