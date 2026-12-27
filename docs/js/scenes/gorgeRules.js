@@ -3,8 +3,9 @@
  *   special 'turf' 驅趕 turf 名單裡靠近的鳥（預設為同類）   spread 開合尾羽   pairs 雌雄成對   haul 會從水裡上岸休息
  *   exit 'low' 貼地直線飛進林子
  */
+import { t } from '../i18n.js';
 export const GORGE_RULES = {
-  tick: 10, maxSpecies: 5, scatterPause: 4, scatterText: '太熱鬧了，全都沿著溪谷飛走了！',
+  tick: 10, maxSpecies: 5, scatterPause: 4, scatterText: t('太熱鬧了，全都沿著溪谷飛走了！', 'Too crowded! They all flew off down the gorge.'),
   weights: {
     清晨: { plumbeous: 12, whistlingthrush: 12, whitewagtail: 10, greywagtail: 8, dipper: 10, forktail: 8, kingfisher: 8, mandarin: 8, bigscimitar: 8, duskyfulvetta: 10, emeralddove: 6 },
     白天: { plumbeous: 10, whitewagtail: 10, greywagtail: 8, commonsand: 8, kingfisher: 10, dipper: 8, whistlingthrush: 8, forktail: 6, mandarin: 8, emeralddove: 6, bigscimitar: 6, duskyfulvetta: 8, flowerpecker: 8, whitebacked: 6 },

@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createBird, restPose, applyPose, BIRD_SCALE } from '../birds/model.js';
 import { boxOf } from '../ui/thumbs.js';
+import { t } from '../i18n.js';
 import { REFS } from './references.js';
 
 /** 每格 10 公分的地面 */
@@ -32,7 +33,7 @@ class BirdStage {
     const b = this.bird = createBird(info.id, variant); this.rig = b.userData.rig; b.scale.multiplyScalar(1 / BIRD_SCALE); // 觀景窗裡略為放大，圖鑑用真實大小
     this.p = restPose(this.rig.L); applyPose(this.rig, this.p); b.rotation.y = -1.15; this.scene.add(b); const B = boxOf(b, new THREE.Box3()); b.position.y = -B.min.y; B.translate(new THREE.Vector3(0, -B.min.y, 0)); this.birdBox = B.clone();
     this.ref = REFS[ref]?.build() || null; if (this.ref) { const Q = boxOf(this.ref, new THREE.Box3()), gap = Math.max(.02, (B.max.x - B.min.x) * .12); if (ref === 'bicycle') { this.ref.position.set((B.min.x + B.max.x) / 2 + .1, -Q.min.y, B.min.z - .22); } else this.ref.position.set(B.max.x + gap - Q.min.x, -Q.min.y, (B.min.z + B.max.z) / 2); this.scene.add(this.ref); B.union(boxOf(this.ref, new THREE.Box3())); }
-    this.box = B; this.r.domElement.setAttribute('aria-label', `${info.zh}的 3D 模型，可拖曳旋轉${this.ref ? '，旁邊是' + REFS[ref].name : ''}`); this.frame();
+    this.box = B; this.r.domElement.setAttribute('aria-label', t(`${info.name}的 3D 模型，可拖曳旋轉`, `3D model of the ${info.name}. Drag to rotate`) + (this.ref ? t('，旁邊是', ', shown next to: ') + REFS[ref].name : '')); this.frame();
   }
   /** 把鳥和參照物剛好放進畫面 */
   frame() {

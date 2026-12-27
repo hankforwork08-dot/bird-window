@@ -15,7 +15,7 @@ export const EVENTS = {
   soar(id, r) {
     const have = this.birds.filter(b => b.id === id); if (have.length) return have[0]; const n = randInt(...r.group), s = pick([-1, 1]), O = r.orbit; let first;
     for (let i = 0; i < n; i++) { const b = new Bird(id, r, this.place); b.sys = this; this.birds.push(b); this.engine.scene.add(b.obj); b.flying = true; b.flight = { to: b.pos }; b.p.wing = 1; b.pos.set(O.far[0] * s, O.far[1] + i * .9, O.far[2]); b.orb = { t: -i * 1.6, s, y: i * .9, r: 1 - i * .18, call: 0, end: IN + O.loops * 6.283 / O.w }; b.update = dt => this.flySoar(b, O, dt); first ||= b; }
-    this.later(3.5, () => this.hush()); this.on('soar', first.info.zh); return first;
+    this.later(3.5, () => this.hush()); this.on('soar', first.info.name); return first;
   },
   flySoar(b, O, dt) {
     const o = b.orb, g = b.p, dir = o.s > 0 ? 0 : Math.PI, q = new V(); o.t += dt; b.age += dt; const t = Math.max(0, o.t);
@@ -45,7 +45,7 @@ export const EVENTS = {
 
   /* ---------- 圍攻：小鳥聚到白天露面的小貓頭鷹旁邊叫鬧，直到牠飛走 ---------- */
   startMob(owl, gang) {
-    owl.scripted = true; this.mobbed = owl; owl.walkTo = null; const at = owl.pos.clone(); this.on('mob', owl.info.zh);
+    owl.scripted = true; this.mobbed = owl; owl.walkTo = null; const at = owl.pos.clone(); this.on('mob', owl.info.name);
     gang.forEach((b, i) => { b.scripted = true; b.later(.1 + i * .45, () => { if (b.leaving || b.gone) return; const d = this.freePerch(this.rules.mobPerches, at, 2.1, b.size, b.rule); const yell = q => { q.scripted = false; q.riot = 8; q.faceTo = Math.atan2(at.x - q.pos.x, at.z - q.pos.z); q.next = 'sing'; q.wait = 0; }; d ? b.fly(d, yell, { speed: 6 }) : yell(b); }); });
     owl.later(1.5, () => owl.play('headturn')); owl.later(5, () => { if (!owl.leaving) owl.play('headturn'); }); owl.later(rand(9, 11), () => { this.mobbed = null; owl.scripted = false; if (owl.flock) owl.flock.gone = true; this.leave(owl, 0, true); });
   },

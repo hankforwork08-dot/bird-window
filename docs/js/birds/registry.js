@@ -5,18 +5,21 @@
  * 新增鳥種（同一個 id 貫穿全部檔案，做完跑 npm run check 會列出漏掉的）：
  *   1. 這裡加一筆           4. audio/manifest.js 加叫聲與出處
  *   2. looks.js 加外觀      5. scenes/某場景Rules.js 加出沒規則
- *   3. intros.js 加介紹文字
+ *   3. intros.js 加介紹文字　6. en/birds.js 加英文版
  *
+ * name    畫面上顯示的鳥名，跟著語言走；zh、en 兩個名字都留著，圖鑑兩種都能搜尋
  * scale   圖鑑詳細頁一開始用的比例尺：hand 手掌 / cooker 電鍋 / bicycle 腳踏車（參照物定義在 guide/references.js）
  * season  resident 留鳥 / winter 冬候鳥 / summer 夏候鳥
  * call    叫聲的文字描述（音檔在 audio/manifest.js）
  */
 import { INTROS } from './intros.js';
+import { BIRDS_EN } from '../en/birds.js';
+import { EN, t } from '../i18n.js';
 
 const A = '清晨', B = '白天', C = '黃昏', D = '夜晚';
 
 const row = (id, zh, en, sci, cm, scale, periods, season, diet, where, story, call, variants, actions, habitats = ['park']) =>
-  ({ id, zh, en, sci, lengthCm: cm, scale, periods, season, diet, where, story, callText: call, intro: INTROS[id] || '', variants, actions, habitats });
+  ({ id, zh, en, name: t(zh, en), sci, lengthCm: cm, scale, periods, season, diet, where, story, callText: call, intro: INTROS[id] || '', variants, actions, habitats, ...(EN ? BIRDS_EN[id] : null) });
 
 const same = ['adult', 'juvenile'], sexed = ['male', 'female', 'juvenile'];
 

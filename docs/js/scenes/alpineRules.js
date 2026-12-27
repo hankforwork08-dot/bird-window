@@ -3,8 +3,9 @@
  *   fog   濃霧事件：every 相隔秒數、last 持續秒數、boost 濃霧期間各鳥種的權重倍率、call 點名這些鳥時一併起霧
  *   duet  同伴會接著對唱
  */
+import { t } from '../i18n.js';
 export const ALPINE_RULES = {
-  tick: 10, maxSpecies: 5, scatterPause: 4, fogText: '起霧了，留意平常躲著的雉雞。', scatterText: '太熱鬧了，全都鑽進林子裡！',
+  tick: 10, maxSpecies: 5, scatterPause: 4, fogText: t('起霧了，留意平常躲著的雉雞。', 'The fog is rolling in. Watch for pheasants that usually stay hidden.'), scatterText: t('太熱鬧了，全都鑽進林子裡！', 'Too crowded! They all slipped into the forest.'),
   fog: { every: [55, 100], last: [38, 55], boost: { mikado: 6, swinhoe: 5, hillpartridge: 3 }, call: ['mikado'] },
   weights: {
     清晨: { hillpartridge: 15, swinhoe: 12, mikado: 10, collaredrobin: 15, whitetailedrobin: 10, shortwing: 10, cupwing: 10, scalythrush: 8 },

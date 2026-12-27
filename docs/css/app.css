@@ -18,6 +18,8 @@ button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:p
 #photo{inset:0;margin:auto;width:min(680px,calc(100vw - 28px));height:max-content;max-height:calc(100vh - 28px);padding:14px 14px 8px;border-radius:6px;box-shadow:0 18px 60px rgba(0,0,0,.45)}#pic{width:100%;max-height:62vh;object-fit:cover;min-height:0}#cap{font-size:22px;font-weight:700;padding:12px 4px 0}#new,#feat{color:#a8451f;padding:0 4px}#feat{font-weight:700;white-space:pre-line}#new:empty,#feat:empty{display:none}.row{display:flex;justify-content:flex-end;gap:8px;padding-top:6px}.row{align-items:center}#how{flex:1;padding:0 4px;font-size:15px;line-height:1.4}.row button{flex:none;padding:0 18px;border-radius:12px}#save{background:var(--deep);color:var(--ink)}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}#flash.go{animation:f .45s ease-out}@keyframes f{0%{opacity:.85}100%{opacity:0}}
 #load{position:fixed;inset:0;z-index:9;display:grid;place-content:center;text-align:center;background:var(--deep);transition:opacity .4s}#load.done{opacity:0;pointer-events:none}#load h1{margin:0 0 6px;font-size:40px;line-height:1.1}#load p{margin:0}
+/* 第一次來先選語言 */
+#langs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:2px}#langs p{grid-column:1/-1;font-size:20px;margin-bottom:16px}#langs button{min-width:132px;min-height:54px;padding:0 22px;border-radius:14px;background:var(--ink);color:var(--deep);font-size:20px;font-weight:700}#langs button:hover{background:#d8e2c6}
 @media(prefers-reduced-motion:reduce){#tip,#load{transition:none}#flash.go{animation:none}}
 
 /* 上方：場景一列、工具一列，下面是畫面裡有誰。場景欄用 1fr，鳥名再長也不會把工具欄撐寬。外框不擋手指，只有按鈕能按 */
