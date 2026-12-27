@@ -4,8 +4,12 @@
  * 光色不直接切換，而是朝目標值緩緩靠近，所以永遠是漸變。
  */
 import * as THREE from 'three';
+import { EN } from '../i18n.js';
 
+/** 時段的中文同時是各場景規則的鍵，要顯示在畫面上時用 periodName */
 export const PERIODS = ['清晨', '白天', '黃昏', '夜晚'];
+const PERIODS_EN = { 清晨: 'Dawn', 白天: 'Day', 黃昏: 'Dusk', 夜晚: 'Night' };
+export const periodName = p => EN ? PERIODS_EN[p] : p;
 const DURATION = { 清晨: 90, 白天: 150, 黃昏: 90, 夜晚: 60 }; // 秒
 
 const C = h => new THREE.Color(h);

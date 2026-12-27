@@ -2,9 +2,10 @@
  * 淺山的出沒規則（純資料，共用欄位見 parkRules.js 與 streamRules.js）
  *   months 只在這些月份自然出現   special 'soar' 猛禽盤旋（orbit 軌道：c 圓心、r 半徑、w 角速度、loops 圈數、far 從多遠的天邊飛來與離開；全程要高過樹冠）   after 空中捕蟲回枝後接的動作
  */
+import { t } from '../i18n.js';
 const canopy = ['canopy', 'canopy', 'mid', 'top'];
 export const FOOTHILL_RULES = {
-  tick: 10, maxSpecies: 5, scatterPause: 4, scatterText: '太熱鬧了，全都鑽進林子裡！',
+  tick: 10, maxSpecies: 5, scatterPause: 4, scatterText: t('太熱鬧了，全都鑽進林子裡！', 'Too crowded! They all slipped into the forest.'),
   weights: {
     清晨: { bamboopartridge: 15, bulbul: 10, blackbulbul: 8, scimitar: 12, fulvetta: 12, rufousbabbler: 10, liocichla: 10, barbet: 6, bronzeddrongo: 5, bluemagpie: 8, pitta: 3 },
     白天: { bulbul: 10, blackbulbul: 8, barbet: 10, fulvetta: 10, rufousbabbler: 8, liocichla: 8, monarch: 8, bronzeddrongo: 8, minivet: 10, bluemagpie: 10, maroonoriole: 6, serpenteagle: 5, kite: 4, pitta: 3 },

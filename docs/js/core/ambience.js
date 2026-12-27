@@ -2,6 +2,7 @@
  * 環境音：每個場景一組持續不斷的底聲，依時段調整各層音量，換場景時淡出淡入。
  * 要調整某個場景，只改 SOUNDSCAPE 的數字（0–1）。
  */
+import { t } from '../i18n.js';
 const all = v => ({ 清晨: v, 白天: v, 黃昏: v, 夜晚: v });
 export const SOUNDSCAPE = {
   park: { insects: { 清晨: .3, 白天: .42, 黃昏: .3, 夜晚: 0 }, crickets: { 清晨: .12, 白天: 0, 黃昏: .3, 夜晚: .6 }, city: { 清晨: .12, 白天: .2, 黃昏: .2, 夜晚: .1 } },
@@ -16,10 +17,10 @@ export const SOUNDSCAPE = {
 
 /** 環境音的來源與授權，素材授權頁會列出來。沒有 url 的是自己合成的 */
 export const AMBIENCE_CREDITS = [
-  { name: '蟲鳴（amb-insects）', by: "Brendan O'Loughlin", url: 'https://www.inaturalist.org/observations/285536205', lic: 'CC BY 4.0' },
-  { name: '流水、急流（amb-brook、amb-rapids）', by: 'gyrrlfalcon', url: 'https://www.inaturalist.org/observations/196742519', lic: 'CC BY 4.0' },
-  { name: '蟋蟀（amb-crickets）', by: 'damienxw', url: 'https://www.inaturalist.org/observations/347484951', lic: 'CC0 1.0' },
-  { name: '海浪、街道、風聲（amb-waves、amb-city、amb-wind）', by: '本專案合成' },
+  { name: t('蟲鳴（amb-insects）', 'Insects (amb-insects)'), by: "Brendan O'Loughlin", url: 'https://www.inaturalist.org/observations/285536205', lic: 'CC BY 4.0' },
+  { name: t('流水、急流（amb-brook、amb-rapids）', 'Brook and rapids (amb-brook, amb-rapids)'), by: 'gyrrlfalcon', url: 'https://www.inaturalist.org/observations/196742519', lic: 'CC BY 4.0' },
+  { name: t('蟋蟀（amb-crickets）', 'Crickets (amb-crickets)'), by: 'damienxw', url: 'https://www.inaturalist.org/observations/347484951', lic: 'CC0 1.0' },
+  { name: t('海浪、街道、風聲（amb-waves、amb-city、amb-wind）', 'Waves, street and wind (amb-waves, amb-city, amb-wind)'), by: t('本專案合成', 'synthesised for this project') },
 ];
 
 export class Ambience {

@@ -7,14 +7,15 @@ import { BIRDS, birdById } from '../birds/registry.js';
 import { LOOKS } from '../birds/looks.js';
 import '../birds/looks2.js';
 import { CALLS } from '../audio/manifest.js';
+import { t, list } from '../i18n.js';
 import { SCENES, scenesOf } from '../scenes/index.js';
 /** 圖鑑的目標鳥種數，用來顯示還缺幾種 */
 export const TARGET = 100;
-const SEASON = { resident: '留鳥，全年可見', winter: '冬候鳥，秋冬到隔年春天', summer: '夏候鳥，春夏' };
-const NAMES = { male: '雄鳥', female: '雌鳥', juvenile: '幼鳥' };
-export const entries = BIRDS.map(b => ({ id: b.id, zh: b.zh, en: b.en, scenes: scenesOf(b.id) }));
+const SEASON = { resident: t('留鳥，全年可見', 'Resident, seen all year'), winter: t('冬候鳥，秋冬到隔年春天', 'Winter visitor, autumn to spring'), summer: t('夏候鳥，春夏', 'Summer visitor, spring and summer') };
+const NAMES = { male: t('雄鳥', 'Male'), female: t('雌鳥', 'Female'), juvenile: t('幼鳥', 'Young') };
+export const entries = BIRDS.map(b => ({ id: b.id, name: b.name, zh: b.zh, en: b.en, sci: b.sci, scenes: scenesOf(b.id) }));
 export const sceneNames = Object.entries(SCENES).map(([id, s]) => [id, s.name]);
 export function entry(id) {
   if (!Object.hasOwn(birdById, id)) return null; const b = birdById[id], L = LOOKS[id], looks = ['female', 'juvenile'].filter(v => L[v] && b.variants.includes(v));
-  return { ...b, seasonText: SEASON[b.season], sceneText: scenesOf(id).map(s => SCENES[s].name).join('、'), calls: CALLS[id] || [], looks: looks.length ? [[looks[0] === 'female' ? 'male' : 'adult', looks[0] === 'female' ? NAMES.male : '成鳥'], ...looks.map(v => [v, NAMES[v]])] : [] };
+  return { ...b, seasonText: SEASON[b.season], sceneText: list(scenesOf(id).map(s => SCENES[s].name)), calls: CALLS[id] || [], looks: looks.length ? [[looks[0] === 'female' ? 'male' : 'adult', looks[0] === 'female' ? NAMES.male : t('成鳥', 'Adult')], ...looks.map(v => [v, NAMES[v]])] : [] };
 }

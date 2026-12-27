@@ -22,6 +22,7 @@
 .pick button{padding:0 14px;border-radius:12px;background:#e6dfca}.pick button[aria-pressed=true]{background:var(--deep);color:var(--ink);font-weight:700}
 .info h2{font-size:34px}.info .sci{margin:2px 0 14px;color:#55645a}.info .sci i{font-style:italic}
 .info .intro{font-size:18px;line-height:1.8;margin:0 0 14px;text-wrap:pretty}.info .story{margin:0 0 18px;line-height:1.75;text-wrap:pretty}
+:lang(en) .info .intro,:lang(en) .info .story{line-height:1.6}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0 0 20px}.facts dt{color:#55645a}.facts dd{margin:0}
 .calls{display:grid;gap:8px;margin-bottom:22px}.calls h3{margin:0;font-size:18px}.calls p{margin:0}
 .play{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:6px 18px;border-radius:14px;background:var(--deep);color:var(--ink);text-align:left}.play:hover{background:#33473d}

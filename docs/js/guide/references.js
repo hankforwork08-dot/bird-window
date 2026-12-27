@@ -3,6 +3,7 @@
  * 要加新的參照物：在 REFS 多一列 { name, note, build }，圖鑑的按鈕會自己多一個。
  */
 import * as THREE from 'three';
+import { t } from '../i18n.js';
 const mat = (color, roughness = .7, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...o });
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 const add = (g, geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
@@ -50,7 +51,7 @@ function bicycle() {
 }
 
 export const REFS = {
-  hand: { name: '手掌', note: '手掌長約 18 公分', build: hand },
-  cooker: { name: '電鍋', note: '電鍋寬約 27 公分', build: cooker },
-  bicycle: { name: '腳踏車', note: '腳踏車長約 170 公分', build: bicycle },
+  hand: { name: t('手掌', 'Hand'), note: t('手掌長約 18 公分', 'hand about 18 cm'), build: hand },
+  cooker: { name: t('電鍋', 'Rice cooker'), note: t('電鍋寬約 27 公分', 'rice cooker about 27 cm wide'), build: cooker },
+  bicycle: { name: t('腳踏車', 'Bicycle'), note: t('腳踏車長約 170 公分', 'bicycle about 170 cm'), build: bicycle },
 };
